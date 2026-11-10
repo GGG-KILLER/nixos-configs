@@ -2,7 +2,7 @@
 {
   config = lib.mkIf (!config.cost-saving.enable || !config.cost-saving.disable-downloaders) {
     services.sonarr.enable = true;
-    services.sonarr.user = "my-sonarr";
+    services.sonarr.user = "downloader";
     services.sonarr.group = "data-members";
     services.sonarr.dataDir = "/var/lib/sonarr";
     services.sonarr.settings = {
@@ -15,7 +15,7 @@
     };
 
     services.jackett.enable = true;
-    services.jackett.user = "my-sonarr";
+    services.jackett.user = "downloader";
     services.jackett.group = "data-members";
     services.jackett.dataDir = "/var/lib/jackett";
     services.jackett.port = config.shiro.ports.jackett;

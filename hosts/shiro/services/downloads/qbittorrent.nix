@@ -9,7 +9,7 @@
     services.qbittorrent = {
       enable = true;
       package = pkgs.qbittorrent-nox;
-      user = "my-torrent";
+      user = "downloader";
       group = "data-members";
       profileDir = "/var/lib/qBittorrent";
       webuiPort = config.shiro.ports.qbittorrent-web;

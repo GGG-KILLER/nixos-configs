@@ -15,31 +15,7 @@ in
     users.mutableUsers = lib.mkDefault false;
 
     users.users = {
-      danbooru = {
-        uid = 261;
-        isSystemUser = true;
-        group = "data-members";
-      };
-      downloader = {
-        uid = 259;
-        isSystemUser = true;
-        group = "data-members";
-      };
-      file-browser = {
-        uid = 262;
-        isSystemUser = true;
-        group = "data-members";
-      };
-      my-sonarr = {
-        uid = 258;
-        isSystemUser = true;
-        group = "data-members";
-      };
-      my-torrent = {
-        uid = 256;
-        isSystemUser = true;
-        group = "data-members";
-      };
+      # REMOVED: my-torrent - 256
       streamer = {
         uid = 257;
         isSystemUser = true;
@@ -49,8 +25,24 @@ in
           "render"
         ];
       };
+      # REMOVED: my-sonarr - 258
+      downloader = {
+        uid = 259;
+        isSystemUser = true;
+        group = "data-members";
+      };
       valheim = {
         uid = 260;
+        isSystemUser = true;
+        group = "data-members";
+      };
+      danbooru = {
+        uid = 261;
+        isSystemUser = true;
+        group = "data-members";
+      };
+      file-browser = {
+        uid = 262;
         isSystemUser = true;
         group = "data-members";
       };
