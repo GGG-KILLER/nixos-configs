@@ -19,7 +19,7 @@
     paths = [
       "/var/lib/jackett"
       "/var/lib/jellyfin"
-      "/var/lib/qbittorrent"
+      "/var/lib/qBittorrent"
       "/var/lib/sonarr"
     ]
     ++ lib.optionals (!config.cost-saving.enable || !config.cost-saving.disable-hdds) [
