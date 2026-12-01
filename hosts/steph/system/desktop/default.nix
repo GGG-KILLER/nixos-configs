@@ -16,7 +16,10 @@ in
   ];
 
   # Needed by discord-canary
-  nixpkgs.config.permittedInsecurePackages = [ "openssl-1.1.1w" ];
+  nixpkgs.config.permittedInsecurePackages = [
+   "openssl-1.1.1w"
+   "rider-2026.2.4" # TODO: Remove once NixOS/nixpkgs#593357 hits unstable
+   ];
 
   environment.systemPackages = with pkgs; [
     # Audio
