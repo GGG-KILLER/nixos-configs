@@ -47,10 +47,10 @@
   boot.kernelPackages = pkgs.linuxPackages_6_18;
 
   # # Scheduler
-  # services.scx.enable = true;
-  # services.scx.package = pkgs.scx.rustscheds;
-  # services.scx.scheduler = "scx_lavd";
-  # services.scx.extraArgs = [ "--performance" ];
+  # services.scx-loader.enable = true;
+  # services.scx-loader.schedsPackages = [ pkgs.scx.rustscheds ];
+  # services.scx-loader.config.default_sched = "scx_lavd";
+  # services.scx-loader.config.default_mode = "Gaming";
 
   # ZFS boot settings.
   boot.supportedFilesystems = {

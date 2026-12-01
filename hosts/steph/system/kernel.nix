@@ -4,8 +4,7 @@
   boot.kernelPackages = pkgs.linuxPackages_zen;
 
   # Scheduler
-  services.scx.enable = true;
-  services.scx.package = pkgs.scx.rustscheds;
-  services.scx.scheduler = "scx_bpfland";
-  services.scx.extraArgs = [ ];
+  services.scx-loader.enable = true;
+  services.scx-loader.schedsPackages = [ pkgs.scx.rustscheds ];
+  services.scx-loader.config.default_sched = "scx_bpfland";
 }
