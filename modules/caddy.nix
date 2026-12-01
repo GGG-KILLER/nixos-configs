@@ -36,7 +36,7 @@ in
       plugins = [
         "github.com/greenpau/caddy-security@v1.1.31"
       ];
-      hash = "sha256-ck4m1BaHVDVU+HwJEhLwAYLoT90tmtpCTYSZHdBSFfo=";
+      hash = "sha256-W2dsA1Ygi8ejC+S39WrGC2/suQxs917WOQbipBf284o=";
     };
 
     # https://caddyserver.com/docs/caddyfile/options
