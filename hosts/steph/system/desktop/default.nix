@@ -17,9 +17,9 @@ in
 
   # Needed by discord-canary
   nixpkgs.config.permittedInsecurePackages = [
-   "openssl-1.1.1w"
-   "rider-2026.2.4" # TODO: Remove once NixOS/nixpkgs#593357 hits unstable
-   ];
+    "openssl-1.1.1w"
+    "rider-2026.2.4" # TODO: Remove once NixOS/nixpkgs#593357 hits unstable
+  ];
 
   environment.systemPackages = with pkgs; [
     # Audio
@@ -84,7 +84,19 @@ in
     #ytmd
 
     # Web
-    discord-canary
+    # discord-canary # TODO: Uncomment this and delete below once NixOS/nixpkgs#596428 hits unstable
+    (discord-canary.override {
+      unwrappedDiscord = discord-canary.unwrappedDiscord.overrideAttrs (old: {
+        nativeBuildInputs = old.nativeBuildInputs ++ [ jq ];
+        postInstall = (old.postInstall or "") + ''
+          for app in $out/opt/*/; do
+            jq --arg root "''${app}modules" '. + { disableUpdater: true, localModulesRoot: $root }' \
+              "$app/resources/build_info.json" > build_info.json
+            install -m444 build_info.json "$app/resources/build_info.json"
+          done
+        '';
+      });
+    })
     mullvad-vpn
     vivaldi-wayland
     zoom-us
