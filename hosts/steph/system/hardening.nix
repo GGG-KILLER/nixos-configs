@@ -85,8 +85,8 @@ in
   # Keep bpf() JIT enabled for scx but harden it
   boot.kernel.sysctl."net.core.bpf_jit_harden" = 2;
 
-  # Disable ftrace debugging
-  boot.kernel.sysctl."kernel.ftrace_enabled" = false;
+  # # Disable ftrace debugging
+  # boot.kernel.sysctl."kernel.ftrace_enabled" = false;
 
   # Reverse path filtering removed for VPN
 
