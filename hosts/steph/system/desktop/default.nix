@@ -75,6 +75,7 @@ in
     # lutris # TODO: Uncomment once NixOS/nixpkgs#582210 hits unstable
     protonplus
     itch
+    pince
 
     # Hardware
 
