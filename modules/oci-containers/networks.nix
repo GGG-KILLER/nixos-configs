@@ -1,4 +1,9 @@
-{ lib, config, ... }:
+{
+  lib,
+  config,
+  pkgs,
+  ...
+}:
 let
   inherit (lib)
     concatStringsSep
@@ -113,12 +118,24 @@ in
         ++ [ (escapeShellArg name) ]
       );
 
+      # Safety net: if the network somehow still exists (e.g. attached containers outlived the
+      # stop), reuse it instead of failing the unit and cascading that failure to the containers.
+      startScript = pkgs.writeShellScript "oci-network-${name}-start" ''
+        ${backendBin} network inspect ${escapeShellArg name} >/dev/null 2>&1 \
+          || exec ${backendBin} network create ${createArgs}
+      '';
+
       containerServices = mapAttrsToList (_: c: "${c.serviceName}.service") (
         filterAttrs (_: c: elem name c.networks) config.virtualisation.oci-containers.containers
       );
     in
     nameValuePair netCfg.serviceName {
       wantedBy = [ "multi-user.target" ];
+      # Requires (not just After) so that restarting/stopping the daemon propagates through the
+      # network to its containers: containers stop -> network stops -> daemon stops, and the
+      # reverse on start. With only After=, the daemon can die while `docker stop` is in flight,
+      # leaving containers (kept alive by live-restore) attached to the network.
+      requires = lib.optionals (backend == "docker") [ "docker.service" ];
       after = lib.optionals (backend == "docker") [
         "docker.service"
         "docker.socket"
@@ -130,9 +147,8 @@ in
         Type = "simple";
         RemainAfterExit = "yes";
 
-        ExecStartPre = "-${backendBin} network rm ${escapeShellArg name}";
-        ExecStart = "${backendBin} network create ${createArgs}";
-        ExecStop = "${backendBin} network rm ${escapeShellArg name}";
+        ExecStart = startScript;
+        ExecStop = "-${backendBin} network rm ${escapeShellArg name}";
       };
     }
   ) cfg;
