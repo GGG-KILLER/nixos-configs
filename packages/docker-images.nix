@@ -8,8 +8,8 @@
   };
   "redis:latest" = dockerTools.pullImage {
     imageName = "redis";
-    imageDigest = "sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed";
-    hash = "sha256-HukGMMfbY19j8kz6jL+vBHI0LtqQ2KPtSttCRYbx/QY=";
+    imageDigest = "sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030";
+    hash = "sha256-2o28poWCepANpGM8yqSeB9tebRT56d5x0eMw/DVIvGI=";
     finalImageName = "redis";
     finalImageTag = "latest";
   };
@@ -29,8 +29,8 @@
   };
   "jlesage/jdownloader-2:latest" = dockerTools.pullImage {
     imageName = "jlesage/jdownloader-2";
-    imageDigest = "sha256:deb1f5519e5434d2d22d87f5c91044986b302d2cfb86846d7e72b2ad4def4ea3";
-    hash = "sha256-cewp0WAJsLRXR2fEmaNLaU8SJhx/OWIwXlqS6HMVeR8=";
+    imageDigest = "sha256:8b3fbc9871ee3e7bca62fe38432e37fb0d4cacbda7f4cfe24514e0d8ddacda94";
+    hash = "sha256-glKw8YoGPlnFgO6WS4Q/ayDLMT0bgDnm5VTTk1Yow/c=";
     finalImageName = "jlesage/jdownloader-2";
     finalImageTag = "latest";
   };
@@ -57,15 +57,15 @@
   };
   "ghcr.io/danbooru/danbooru:master" = dockerTools.pullImage {
     imageName = "ghcr.io/danbooru/danbooru";
-    imageDigest = "sha256:75f8a4adc97f70cc86a0e9ee267eb8e42c2e7ab21fbd10af53c6a18bc3f15951";
-    hash = "sha256-Vjva7yKM3yIw9WDNBSbUHAbvOiBfDv0BXvP/2ojSuFY=";
+    imageDigest = "sha256:0324aea6bb9721f722fb2661c0766b8aa9e8d0f98a20023ff29f402d4f671502";
+    hash = "sha256-ntPCiMs/0P+UcBY6dwiNSTxgf2jCOB49zr19p5ij/Qg=";
     finalImageName = "ghcr.io/danbooru/danbooru";
     finalImageTag = "master";
   };
   "ghcr.io/home-assistant/home-assistant:stable" = dockerTools.pullImage {
     imageName = "ghcr.io/home-assistant/home-assistant";
-    imageDigest = "sha256:c9919da0a62f34530d1c640e15c4ec145e86360e22c30d6c55fb59304824f6b6";
-    hash = "sha256-I/X2CFkJe8VOGC7Q3j1jwsHuP7pwKrvUs6pnl+ykSyw=";
+    imageDigest = "sha256:03c0f60f78b6957be16883a996aca11ba3b8bb9cdde4110e6f926a85cdcb2c6d";
+    hash = "sha256-iELzhR/caRMtmm0SmoTiA8dkbsQhel7EXI+vlMl6kcg=";
     finalImageName = "ghcr.io/home-assistant/home-assistant";
     finalImageTag = "stable";
   };
