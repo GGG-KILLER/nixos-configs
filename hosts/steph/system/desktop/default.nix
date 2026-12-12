@@ -72,7 +72,7 @@ in
 
     # Games
     r2modman
-    # lutris # TODO: Uncomment once NixOS/nixpkgs#582210 hits unstable
+    lutris
     protonplus
     itch
     pince
@@ -95,7 +95,7 @@ in
 
     # Misc
     localsend
-    # metadata-cleaner # TODO: Uncomment once https://github.com/NixOS/nixpkgs/pull/552289 hits unstable
+    metadata-cleaner
     bleachbit
     textpieces
     waydroid-helper

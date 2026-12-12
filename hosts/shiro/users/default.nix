@@ -19,7 +19,6 @@ in
       find-ata
       gallery-dl
       mprocs
-      #step-cli # TODO: Uncomment if it's still used and NixOS/nixpkgs#301623 has hit unstable.
       tmux
       yt-dlp
     ];
