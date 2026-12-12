@@ -153,4 +153,8 @@ in
   programs.steam.extest.enable = true;
   programs.steam.localNetworkGameTransfers.openFirewall = true;
   programs.steam.protontricks.enable = true;
+
+  # Ghidra
+  programs.ghidra.enable = true;
+  programs.ghidra.package = pkgs.ghidra.withExtensions (p: with p; [ reva ]);
 }
