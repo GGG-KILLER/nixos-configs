@@ -7,7 +7,7 @@
 }:
 let
   audiorelay = pkgs.callPackage "${inputs.stackpkgs}/packages/audiorelay.nix" { };
-  inherit (self.packages.${system}) vivaldi-wayland moises-desktop;
+  inherit (self.packages.${system}) vivaldi-wayland moises-desktop moonlight-nightly;
 in
 {
   imports = [
@@ -85,18 +85,9 @@ in
     #ytmd
 
     # Web
-    # discord-canary # TODO: Uncomment this and delete below once NixOS/nixpkgs#596428 hits unstable
     (discord-canary.override {
-      unwrappedDiscord = discord-canary.unwrappedDiscord.overrideAttrs (old: {
-        nativeBuildInputs = old.nativeBuildInputs ++ [ jq ];
-        postInstall = (old.postInstall or "") + ''
-          for app in $out/opt/*/; do
-            jq --arg root "''${app}modules" '. + { disableUpdater: true, localModulesRoot: $root }' \
-              "$app/resources/build_info.json" > build_info.json
-            install -m444 build_info.json "$app/resources/build_info.json"
-          done
-        '';
-      });
+      withMoonlight = true;
+      moonlight = moonlight-nightly;
     })
     mullvad-vpn
     vivaldi-wayland
