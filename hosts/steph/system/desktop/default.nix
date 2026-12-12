@@ -7,7 +7,7 @@
 }:
 let
   audiorelay = pkgs.callPackage "${inputs.stackpkgs}/packages/audiorelay.nix" { };
-  inherit (self.packages.${system}) vivaldi-wayland moises-desktop moonlight-nightly;
+  inherit (self.packages.${system}) vivaldi-wayland moises-desktop;
 in
 {
   imports = [
@@ -85,10 +85,7 @@ in
     #ytmd
 
     # Web
-    (discord-canary.override {
-      withMoonlight = true;
-      moonlight = moonlight-nightly;
-    })
+    (discord-canary.override { withEquicord = true; })
     mullvad-vpn
     vivaldi-wayland
     zoom-us
