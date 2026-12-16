@@ -139,14 +139,14 @@ in
     })
   ];
   programs.steam.package = pkgs.steam.override {
-    # Sandbox home dir
-    extraBwrapArgs = [
-      # Blank out home inside the sandbox...
-      "--tmpfs $HOME"
-      # ...then re-expose only Steam's own data:
-      "--bind $HOME/.local/share/Steam $HOME/.local/share/Steam"
-      "--bind $HOME/.steam $HOME/.steam"
-    ];
+    # # Sandbox home dir
+    # extraBwrapArgs = [
+    #   # Blank out home inside the sandbox...
+    #   "--tmpfs $HOME"
+    #   # ...then re-expose only Steam's own data:
+    #   "--bind $HOME/.local/share/Steam $HOME/.local/share/Steam"
+    #   "--bind $HOME/.steam $HOME/.steam"
+    # ];
     extraEnv = {
       MANGOHUD = true;
     };
