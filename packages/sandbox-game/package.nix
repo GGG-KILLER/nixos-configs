@@ -2,12 +2,16 @@
   lib,
   writeShellApplication,
   bubblewrap,
+  passt,
+  util-linux,
   coreutils,
 }:
 writeShellApplication {
   name = "sandbox-game";
   runtimeInputs = [
     bubblewrap
+    passt
+    util-linux
     coreutils
   ];
   text = builtins.readFile ./sandbox-game.sh;

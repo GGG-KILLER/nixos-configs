@@ -55,9 +55,16 @@ Directories
                             $HOME instead of an empty tmpfs.
 
 Network / IPC
-  --offline                 No network for the game (loopback only). Does NOT affect
-                            the Steam client: achievements, stats and cloud saves
-                            go through it over local IPC and still sync.
+  --offline                 Block the game's access to the internet and the LAN, but
+                            keep full access to the host's loopback (127.0.0.1,
+                            ::1), which is how it talks to the Steam client
+                            (achievements, stats, overlay keep working). The game
+                            gets its own network namespace with no addresses or
+                            routes, and pasta forwards the host's loopback ports
+                            into it, except port 53 (so a local DNS stub can't
+                            reach the internet). DNS via nscd/resolved is cut too.
+                            Other loopback services that reach out (local proxies,
+                            VPN/Tor SOCKS, ...) stay reachable.
   --allow-dbus              Expose the session (and system) D-Bus. Off by default:
                             D-Bus access is a common sandbox escape.
   --no-audio                Do not expose PulseAudio/PipeWire sockets.
@@ -67,8 +74,12 @@ Network / IPC
   --mount-dev PATH          Also expose host device PATH (e.g. /dev/video0, /dev/snd).
                             /dev is otherwise a minimal devtmpfs plus GPU, input,
                             ntsync and the host /dev/shm. Repeatable.
-  --share-pid               Do not isolate the PID namespace (try this if Steam
-                            Input/overlay/Steamworks cannot find the Steam client).
+  --unshare-pid             Isolate the PID namespace. Only for non-Steam programs:
+                            by default the game shares the host's PIDs because
+                            Steamworks checks that the Steam client's PID (from
+                            ~/.steam/steam.pid) exists, and otherwise fails with
+                            "did not locate a running instance of Steam" and
+                            may crash. (--share-pid is accepted and ignored.)
 
 Environment
   --clean-env               Only pass an allow-list of variables (PATH, DISPLAY,
@@ -82,6 +93,8 @@ Misc
   -v, --verbose             Print the bwrap command to stderr before running it.
   --log FILE                Append the bwrap command to FILE and send the game's
                             stdout/stderr there too (Steam hides them otherwise).
+                            Steam runs in its own mount namespace with a private
+                            /tmp, so use a path under $HOME (e.g. ~/game.log).
   -h, --help                Show this help.
 
 Default read-write mounts (only those that exist, except the Steam ones which
@@ -109,10 +122,14 @@ Notes and caveats
   - /tmp and /run are private and nearly empty; setuid wrappers (sudo) are useless.
 
   Steam
-  - Achievements, stats and cloud saves go through the Steam client via local IPC
-    (~/.steam and /dev/shm), not the game's own network access, so they keep
-    working with --offline and sync whenever the client is online.
-  - If Steam Input, the overlay or Steamworks cannot find the client, try --share-pid.
+  - Achievements, stats and cloud saves go through the Steam client (local IPC via
+    ~/.steam, /dev/shm and the client's loopback ports), not the game's own
+    internet access. A bare network namespace hides the host loopback and breaks
+    them (SteamAPI_Init fails), which is why --offline forwards loopback ports.
+  - With --offline, a host service that starts listening after the game has
+    started becomes reachable within about a second (pasta rescans ports).
+  - The PID namespace is shared with the host (see --unshare-pid), so the game can
+    list your processes and read the command line/environment of same-user ones.
   - Steam's own container layer (pressure-vessel) runs nested inside this sandbox
     and may misbehave; use --verbose to see the exact command when debugging.
   - For Proton launches (Steam sets STEAM_COMPAT_*) only the game's install dir,
@@ -157,7 +174,7 @@ unset_env=()
 keep_env=()
 extra_devs=()
 private_home=''
-offline=0 allow_dbus=0 audio=1 gpu=1 input=1 share_pid=0 clean_env=0
+offline=0 allow_dbus=0 audio=1 gpu=1 input=1 unshare_pid=0 clean_env=0
 default_dirs=1 dry_run=0 verbose=0 steam_full=0 log_file=''
 steam_symlinks=()
 
@@ -268,10 +285,12 @@ add_steam_narrow() {
 
 # Steam runtime/overlay paths under $HOME that the blanked home would hide.
 add_env_path_mounts() {
-  local var p
+  local var p sep
   local -a parts
   for var in LD_PRELOAD LD_LIBRARY_PATH PATH; do
-    IFS=': ' read -r -a parts <<<"${!var:-}"
+    # LD_PRELOAD may be space-separated; the others only use ':' (and may contain spaces).
+    if [[ $var == LD_PRELOAD ]]; then sep=': '; else sep=':'; fi
+    IFS=$sep read -r -a parts <<<"${!var:-}"
     for p in "${parts[@]}"; do
       [[ $p == "$home"/* ]] || continue
       p=$(abspath "$p")
@@ -314,7 +333,8 @@ while (($#)); do
     --steam-full) steam_full=1 ;;
     --log) log_file=$(abspath "$val") ;;
     --mount-dev) extra_devs+=("$val") ;;
-    --share-pid) share_pid=1 ;;
+    --share-pid) ;; # deprecated: sharing is the default now
+    --unshare-pid) unshare_pid=1 ;;
     --clean-env) clean_env=1 ;;
     --keep-env) keep_env+=("$val") ;;
     --unset-env) unset_env+=("$val") ;;
@@ -386,8 +406,7 @@ bw=(
   --cap-drop ALL
   --ro-bind / /
 )
-((share_pid)) || bw+=(--unshare-pid)
-((offline)) && bw+=(--unshare-net)
+((unshare_pid)) && bw+=(--unshare-pid)
 
 # /dev: a minimal devtmpfs (null, zero, urandom, tty, pts, ...) plus an explicit
 # allow-list. Binding all of /dev would expose block devices, /dev/kmsg, /dev/fuse,
@@ -406,8 +425,11 @@ bw+=(--proc /proc --tmpfs /tmp --bind-try /tmp/.X11-unix /tmp/.X11-unix)
 # /run holds sockets that would let the game talk to system daemons (docker,
 # D-Bus, ...). Start empty and re-add only what NixOS userspace needs.
 bw+=(--tmpfs /run)
-for p in opengl-driver opengl-driver-32 current-system booted-system wrappers \
-  systemd/resolve udev nscd; do
+run_paths=(opengl-driver opengl-driver-32 current-system booted-system wrappers udev)
+# nscd and systemd-resolved answer DNS queries over unix sockets, which would let
+# an --offline game resolve (and so leak data through) names.
+((offline)) || run_paths+=(systemd/resolve nscd)
+for p in "${run_paths[@]}"; do
   bw+=(--ro-bind-try "/run/$p" "/run/$p")
 done
 ((allow_dbus)) && bw+=(--ro-bind-try /run/dbus /run/dbus)
@@ -482,15 +504,75 @@ fi
 for v in "${unset_env[@]}"; do bw+=(--unsetenv "$v"); done
 
 launch=(env -u LD_LIBRARY_PATH -u LD_PRELOAD "${bw[@]}" -- "$@")
+# --offline: the game runs inside a network namespace that has no address or route
+# (no --config-net), so nothing is reachable except the host loopback ports that
+# pasta forwards into it. Inbound forwarding is disabled, and port 53 is skipped.
+pasta_args=(
+  --quiet --no-map-gw --no-dhcp --no-dhcpv6 --no-ndp --no-ra
+  -t none -u none
+  -T '1-65535,~53,auto' -U '1-65535,~53,auto'
+)
+offline_prefix=(nsenter --user --net --preserve-credentials)
 if ((dry_run)); then
+  if ((offline)); then
+    echo '# 1. holder: unshare --user --map-current-user --net -- setpriv --pdeathsig KILL sleep infinity'
+    printf '# 2. pasta '
+    printf '%q ' "${pasta_args[@]}"
+    echo '<holder-pid>'
+    printf '# 3. '
+    printf '%q ' env -u LD_LIBRARY_PATH -u LD_PRELOAD "${offline_prefix[@]}" --target '<holder-pid>' --
+    echo "(bwrap command below)"
+  fi
   printf '%q ' "${launch[@]}"
   echo
   exit 0
 fi
 if [[ -n $log_file ]]; then
   (umask 077 && : >>"$log_file") || die "cannot write to $log_file"
-  exec >>"$log_file" 2>&1
+  # Timestamp every line (to the second) so slow phases can be located.
+  exec > >(
+    while IFS= read -r line; do
+      printf '%(%H:%M:%S)T %s\n' -1 "$line"
+    done >>"$log_file"
+  ) 2>&1
   verbose=1
+fi
+
+# Create the user+network namespaces first, attach pasta to them, and only then
+# start bwrap inside them. pasta must NOT be attached to the sandbox itself: the
+# sandbox drops its privileges within milliseconds, after which joining its
+# namespaces fails with EPERM. The holder is a plain sleeping process, so pasta can
+# attach at leisure. It dies with this process (pdeathsig; we exec into the game
+# below, so the pid stays the same), and pasta exits when the holder's netns goes.
+# Fails closed: if anything goes wrong the game is never started.
+setup_offline() {
+  local mine holder i
+  mine=$(readlink /proc/self/ns/net)
+  (
+    unset LD_LIBRARY_PATH LD_PRELOAD
+    exec unshare --user --map-current-user --net -- setpriv --pdeathsig KILL sleep infinity
+  ) &
+  holder=$!
+  for ((i = 0; i < 100; i++)); do
+    # The final exec (sleep) has happened once comm says so; the netns is then final.
+    if [[ $(cat "/proc/$holder/comm" 2>/dev/null || true) == sleep &&
+      $(readlink "/proc/$holder/ns/net" 2>/dev/null || true) != "$mine" ]]; then
+      break
+    fi
+    sleep 0.05
+  done
+  if ((i == 100)) ||
+    ! (unset LD_LIBRARY_PATH LD_PRELOAD; exec pasta "${pasta_args[@]}" "$holder"); then
+    kill -KILL "$holder" 2>/dev/null || true
+    die "could not set up the offline network; the game was not started"
+  fi
+  launch=(env -u LD_LIBRARY_PATH -u LD_PRELOAD "${offline_prefix[@]}" --target "$holder" -- "${bw[@]}" -- "$@")
+}
+
+if ((offline)); then
+  SECONDS=0
+  setup_offline "$@"
+  ((verbose)) && echo "$prog: offline network ready after ${SECONDS}s" >&2
 fi
 if ((verbose)); then
   printf '%s: %s: ' "$prog" "$(date -Is)" >&2
