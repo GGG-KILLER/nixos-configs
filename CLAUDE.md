@@ -69,4 +69,4 @@ Auto-discovered — adding a `.nix` file (or a directory with `package.nix`) und
 ## Conventions
 - Reference shared modules by `self.nixosModules.<name>`, not relative imports, when crossing the host/module boundary.
 - `liveCd` is available as a module argument to skip host-only config for installer images.
-- License note: everything is MIT **except files under `hosts/sora/system/desktop/opensnitch/reject`**.
+- License note: everything is MIT **except files under `hosts/sora/system/desktop/opensnitch/reject`** and **`packages/sandbox-game/sandbox-game.sh`** (GPL-3.0-only, derived in part from killfrenzy96/steam-linux-sandbox).

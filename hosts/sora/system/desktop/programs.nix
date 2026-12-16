@@ -6,7 +6,7 @@
   ...
 }:
 let
-  inherit (self.packages.${system}) vivaldi-wayland;
+  inherit (self.packages.${system}) vivaldi-wayland sandbox-game;
 in
 {
   environment.systemPackages = with pkgs; [
@@ -36,6 +36,7 @@ in
   programs.gamemode.enable = true;
   programs.steam.enable = true;
   programs.steam.extraPackages = with pkgs; [
+    sandbox-game
     (mangohud.override {
       nvidiaSupport = true;
     })

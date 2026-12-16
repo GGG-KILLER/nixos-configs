@@ -14,7 +14,9 @@ My own NixOS Configs
 - `steph`: My laptop
 
 ## License
-These configs are licensed under MIT **except for files under `hosts/sora/system/desktop/opensnitch/reject`**.
+These configs are licensed under MIT **except for**:
+- files under `hosts/sora/system/desktop/opensnitch/reject`, and
+- `packages/sandbox-game/sandbox-game.sh`, which is licensed under **GPL-3.0-only** (license text in `packages/sandbox-game/LICENSE`) because it incorporates parts of [killfrenzy96/steam-linux-sandbox](https://github.com/killfrenzy96/steam-linux-sandbox), also GPL-3.0.
 
 So do whatever you want to them, but please give me credit as I have given credit for the ones I obtained from others.
 

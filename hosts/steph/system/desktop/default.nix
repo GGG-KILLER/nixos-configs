@@ -7,7 +7,7 @@
 }:
 let
   audiorelay = pkgs.callPackage "${inputs.stackpkgs}/packages/audiorelay.nix" { };
-  inherit (self.packages.${system}) vivaldi-wayland moises-desktop;
+  inherit (self.packages.${system}) vivaldi-wayland moises-desktop sandbox-game;
 in
 {
   imports = [
@@ -133,6 +133,7 @@ in
   programs.gamemode.enable = true;
   programs.steam.enable = true;
   programs.steam.extraPackages = with pkgs; [
+    sandbox-game
     (mangohud.override {
       nvidiaSupport = true;
     })
