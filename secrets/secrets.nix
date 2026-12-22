@@ -129,6 +129,10 @@ in
   ];
 
   # Shiro - VPN Gateway
+  "shiro/qbittorrent-exporter.env.age".publicKeys = [
+    ggg
+    shiro
+  ];
   "shiro/vpn-gateway/mullvad_private_key.age".publicKeys = [
     ggg
     shiro

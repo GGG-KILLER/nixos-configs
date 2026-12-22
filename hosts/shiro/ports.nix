@@ -23,6 +23,7 @@
     prometheus-node-exporter = 61002;
     prometheus-smartmontools-exporter = 61003;
     prometheus-zfs-exporter = 61004;
+    prometheus-qbittorrent-exporter = 61005;
   }
   // (
     let

@@ -6,6 +6,7 @@ in
   imports = [
     ./lm-sensors.nix
     ./node.nix
+    ./qbittorrent.nix
     ./smartmon-exporter.nix
     ./zfs.nix
   ];

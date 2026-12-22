@@ -32,6 +32,7 @@ function write-image() {
     write-image "ghcr.io/danbooru/danbooru" "master"
     write-image "ghcr.io/home-assistant/home-assistant" "stable"
     write-image "ghcr.io/koenkk/zigbee2mqtt"
+    write-image "ghcr.io/martabal/qbittorrent-exporter"
     write-image "ghcr.io/thephaseless/byparr"
 
     echo '}'

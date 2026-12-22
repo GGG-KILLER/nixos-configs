@@ -76,6 +76,13 @@
     finalImageName = "ghcr.io/koenkk/zigbee2mqtt";
     finalImageTag = "latest";
   };
+  "ghcr.io/martabal/qbittorrent-exporter:latest" = dockerTools.pullImage {
+    imageName = "ghcr.io/martabal/qbittorrent-exporter";
+    imageDigest = "sha256:9289fc5ad5cef7af6af5af5ab5ed7b8d609827490ba374df858905d66da7ec5f";
+    hash = "sha256-0yVqT1mpldf1gCYo+9GNYM4693RNAPfv0dDj+LhkdxA=";
+    finalImageName = "ghcr.io/martabal/qbittorrent-exporter";
+    finalImageTag = "latest";
+  };
   "ghcr.io/thephaseless/byparr:latest" = dockerTools.pullImage {
     imageName = "ghcr.io/thephaseless/byparr";
     imageDigest = "sha256:c66fa161187b8fa527bfad7eefa2647ea1c553f77df68cbffd6fe83366d1787b";
