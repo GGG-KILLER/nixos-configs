@@ -1,6 +1,3 @@
-###
-# ATTENTION: When changing anything in this file, also check hosts/sora/system/desktop/opensnitch/003x-backup-rules.nix
-###
 {
   config,
   lib,
@@ -10,13 +7,14 @@
 {
   services.restic.backups.filesystem =
     let
-      zfs = lib.getExe pkgs.zfs;
-      baseHomeDir = "/home/ggg/.zfs/snapshot/restic-backup";
-      baseVarLibDir = "/var/lib";
+      btrfs = lib.getExe pkgs.btrfs-progs;
+      # Read-only snapshot of the /home/ggg subvolume, so the backup is consistent
+      baseHomeDir = "/home/.restic-backup";
     in
     rec {
-      initialize = false;
-      repository = "rclone:b2:ggg-restic";
+      initialize = true; # creates the repo on first run
+      # Own repository (own password) inside the shared bucket
+      repository = "rclone:b2:ggg-restic/steph";
       environmentFile = config.age.secrets."backup.env".path;
       passwordFile = config.age.secrets."backup.key".path;
       rcloneConfig = {
@@ -27,16 +25,21 @@
       progressFps = 5;
       backupPrepareCommand = ''
         ${backupCleanupCommand}
-        ${zfs} snapshot rpool/userdata/home/ggg@restic-backup && echo "[backupPrepareCommand] Home snapshot created"
+        ${btrfs} subvolume snapshot -r /home/ggg ${baseHomeDir} && echo "[backupPrepareCommand] Home snapshot created"
       '';
       backupCleanupCommand = ''
-        ${zfs} destroy rpool/userdata/home/ggg@restic-backup && echo "[backupCleanupCommand] Home snapshot deleted"
+        if [ -e ${baseHomeDir} ]; then
+          ${btrfs} subvolume delete ${baseHomeDir} && echo "[backupCleanupCommand] Home snapshot deleted"
+        fi
       '';
       paths = [
-        # Backup home dir
         baseHomeDir
-        # Backup VM images
-        "${baseVarLibDir}/libvirt/images"
+        # Host identity (agenix decryption key); lets a rebuilt steph keep its secrets
+        "/etc/ssh"
+        # Wi-Fi connections and their saved passwords
+        "/etc/NetworkManager/system-connections"
+        # Bluetooth device pairings
+        "/var/lib/bluetooth"
       ];
       extraBackupArgs = [
         "--compression max"
@@ -102,6 +105,27 @@
           !${baseHomeDir}/MC/**/instance.json
           !${baseHomeDir}/MC/**/mmc-pack.json
           !${baseHomeDir}/MC/**/saves
+          ${baseHomeDir}/.local/share/Steam/steamapps/common
+          ${baseHomeDir}/.local/share/Steam/steamapps/shadercache
+          ${baseHomeDir}/.local/share/Steam/steamapps/downloading
+          ${baseHomeDir}/.local/share/Steam/steamapps/temp
+          ${baseHomeDir}/.local/share/Steam/appcache
+          ${baseHomeDir}/.local/share/Steam/config/htmlcache
+          ${baseHomeDir}/.local/share/Steam/logs
+          ${baseHomeDir}/.local/share/Steam/compatibilitytools.d
+          ${baseHomeDir}/.local/share/Steam/steamrt64
+          ${baseHomeDir}/.local/share/Steam/ubuntu12_32
+          ${baseHomeDir}/.local/share/Steam/ubuntu12_64
+          ${baseHomeDir}/.local/share/Steam/package
+          ${baseHomeDir}/.local/share/baloo
+          ${baseHomeDir}/.local/share/gowin-eda-edu
+          ${baseHomeDir}/.local/share/JetBrains
+          ${baseHomeDir}/.local/share/lutris/runtime
+          ${baseHomeDir}/.local/share/NuGet
+          ${baseHomeDir}/.local/share/lutris/runners
+          ${baseHomeDir}/.local/share/Trash
+          ${baseHomeDir}/.local/share/umu
+          ${baseHomeDir}/.local/share/waydroid
           ${baseHomeDir}/Music/Liked Music
           ${baseHomeDir}/Pictures/Wallpapers
           ${baseHomeDir}/Documents/AI
@@ -109,6 +133,13 @@
           ${baseHomeDir}/Zomboid
           !${baseHomeDir}/Zomboid/Saves
         ''}"
+      ];
+
+      # Retention: applied (forget + prune) after each backup
+      pruneOpts = [
+        "--keep-daily 7"
+        "--keep-weekly 4"
+        "--keep-monthly 3"
       ];
 
       timerConfig = {

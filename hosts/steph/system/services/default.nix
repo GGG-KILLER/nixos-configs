@@ -2,7 +2,7 @@
 {
   imports = [
     ./nix.nix
-    #./restic.nix # TODO: Enable backups
+    ./restic.nix
   ];
 
   # Docker

@@ -37,6 +37,10 @@ in
     ggg
     sora
   ];
+  "backup/restic-steph-pass.age".publicKeys = [
+    ggg
+    steph
+  ];
   "backup/restic-jibril-pass.age".publicKeys = [
     ggg
     jibril
