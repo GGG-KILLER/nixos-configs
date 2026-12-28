@@ -10,7 +10,9 @@ let
 in
 {
   systemd.services.glorp = {
-    wantedBy = [ "network-online.target" ];
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
 
     environment = {
       # Environment settings

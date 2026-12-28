@@ -38,8 +38,8 @@ in
     # Don't merge slabs
     "slab_nomerge"
 
-    # Overwrite free'd pages
-    "page_poison=1"
+    # Zero pages on free (replacement for the long-removed page_poison)
+    "init_on_free=1"
 
     # Enable page allocator randomization
     "page_alloc.shuffle=1"

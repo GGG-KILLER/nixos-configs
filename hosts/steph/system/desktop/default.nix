@@ -31,7 +31,7 @@ in
     android-tools
 
     # Coding
-    jetbrains.rider
+    rider
     # (
     #   # HACK: early NixOS/nixpkgs#506159 but with a newer version
     #   assert jetbrains.rider.version == "2025.3.3";
@@ -134,9 +134,7 @@ in
   programs.steam.enable = true;
   programs.steam.extraPackages = with pkgs; [
     sandbox-game
-    (mangohud.override {
-      nvidiaSupport = true;
-    })
+    mangohud
   ];
   programs.steam.package = pkgs.steam.override {
     # # Sandbox home dir

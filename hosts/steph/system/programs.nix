@@ -67,7 +67,7 @@ in
       wl-clipboard
       xh
       uutils-coreutils-noprefix
-      nvtopPackages.amd
+      nvtop
       (motus.override { withClipboard = false; })
 
       # Misc

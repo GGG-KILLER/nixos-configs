@@ -33,7 +33,6 @@
       '';
       "ssl/home-ca-root.pem".source = ./root.pem;
       "ssl/home-ca-intermediate.pem".source = ./intermediate.pem;
-    }
-    ;
+    };
   };
 }

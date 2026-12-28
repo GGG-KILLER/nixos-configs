@@ -8,8 +8,6 @@ let
   inherit (lib) mkIf;
   inherit (lib.options) mkEnableOption;
   cfg = config.ggg.common-programs;
-
-  defaultOn = desc: (mkEnableOption desc) // { default = true; };
 in
 {
   options.ggg.common-programs = {

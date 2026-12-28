@@ -45,7 +45,7 @@
 
   environment.systemPackages = with pkgs; [
     docker-compose
-    nvtopPackages.nvidia
+    nvtop
     config.boot.kernelPackages.turbostat
     nmon
     parted

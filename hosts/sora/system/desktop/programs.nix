@@ -19,7 +19,7 @@ in
     })
 
     # Hardware
-    nvtopPackages.nvidia
+    nvtop
 
     # Web
     vivaldi-wayland

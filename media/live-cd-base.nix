@@ -60,11 +60,6 @@
     btrfs-progs
   ];
 
-  system.activationScripts.linkConfig = ''
-    # Link source to /var/nixos-config
-    ln -sfn ${toString ../.} /var/nixos-config
-  '';
-
   nixpkgs.hostPlatform = "x86_64-linux";
   isoImage.squashfsCompression = "zstd";
 }

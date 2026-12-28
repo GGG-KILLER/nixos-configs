@@ -4,8 +4,6 @@
   system,
   ...
 }:
-let
-in
 {
   jibril.dynamic-ports = [ "netprobesharp" ];
 

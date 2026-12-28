@@ -17,7 +17,7 @@ buildGoModule {
 
   postConfigure = ''
     substituteInPlace vendor/github.com/ncabatoff/gosensors/gosensors.go \
-      --replace '"/etc/sensors3.conf"' '"${lib.getOutput "out" lm_sensors}/etc/sensors3.conf"'
+      --replace-fail '"/etc/sensors3.conf"' '"${lib.getOutput "out" lm_sensors}/etc/sensors3.conf"'
   '';
 
   CGO_CFLAGS = "-I ${lib.getInclude lm_sensors}/include";
@@ -32,7 +32,7 @@ buildGoModule {
     description = "Prometheus exporter for sensor data like temperature and fan speed";
     homepage = "https://github.com/janw/lm-sensors-exporter";
     license = lib.licenses.mit;
-    maintainers = with lib.maintainers; [ maintainers.ggg ];
+    maintainers = with lib.maintainers; [ ggg ];
     platforms = lib.platforms.unix;
   };
 }

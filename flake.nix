@@ -15,7 +15,6 @@
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
     };
     git-crypt-agessh = {
       url = "github:GGG-KILLER/git-crypt-agessh";
@@ -165,7 +164,7 @@
               directory = ./packages;
             };
           in
-          (pkgs.lib.filterAttrs (name: value: name != "npm") packages)
+          packages
           // {
             ggg-all-systems = pkgs.linkFarm "all-systems" {
               jibril = self.nixosConfigurations.jibril.config.system.build.toplevel;

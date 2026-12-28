@@ -16,28 +16,28 @@ in
     port = mkOption {
       type = types.port;
       default = 9255;
-      description = lib.mdDoc ''
+      description = ''
         Port to listen on.
       '';
     };
     listenAddress = mkOption {
       type = types.str;
       default = "0.0.0.0";
-      description = lib.mdDoc ''
+      description = ''
         Address to listen on.
       '';
     };
     user = mkOption {
       type = types.str;
       default = "lm-sensors-exporter";
-      description = lib.mdDoc ''
+      description = ''
         User name under which the lm-sensors exporter shall be run.
       '';
     };
     group = mkOption {
       type = types.str;
       default = "lm-sensors-exporter";
-      description = lib.mdDoc ''
+      description = ''
         Group under which the lm-sensors exporter shall be run.
       '';
     };

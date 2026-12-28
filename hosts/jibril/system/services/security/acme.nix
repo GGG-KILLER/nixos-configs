@@ -65,26 +65,22 @@
           cp "$rootCert" "$out"/root.pem
           cp "$intermediateCert" "$out"/intermediate.pem
 
-          # CER files for Windows MMC
-          openssl x509 -in "$rootCert" -out "$out"/root.cer
-          openssl x509 -in "$intermediateCert" -out "$out"/intermediate.cer
+          # CER files (DER-encoded) for Windows MMC
+          openssl x509 -in "$rootCert" -outform DER -out "$out"/root.cer
+          openssl x509 -in "$intermediateCert" -outform DER -out "$out"/intermediate.cer
 
-          # CRT files for ?
-          openssl x509 -in "$rootCert" -out "$out"/root.crt
-          openssl x509 -in "$intermediateCert" -out "$out"/intermediate.crt
+          # CRT files (PEM-encoded) for Linux trust stores
+          openssl x509 -in "$rootCert" -outform PEM -out "$out"/root.crt
+          openssl x509 -in "$intermediateCert" -outform PEM -out "$out"/intermediate.crt
 
-          # PFX files for Windows Certificates Manager
-          openssl x509 -in "$rootCert" -out "$out"/root.pfx
-          openssl x509 -in "$intermediateCert" -out "$out"/intermediate.pfx
-
-          # DER files for ?
-          openssl x509 -in "$rootCert" -out "$out"/root.der
-          openssl x509 -in "$intermediateCert" -out "$out"/intermediate.der
+          # DER files
+          openssl x509 -in "$rootCert" -outform DER -out "$out"/root.der
+          openssl x509 -in "$intermediateCert" -outform DER -out "$out"/intermediate.der
         ''
     }
 
     # Force file downloads
-    @certs path *.pem *.cer *.crt *.pfx *.der
+    @certs path *.pem *.cer *.crt *.der
     header @certs Content-Disposition "attachment"
 
     file_server {
@@ -95,7 +91,7 @@
     acme_server {
       ca home
       lifetime 36h
-      resolvers 10.0.0.1
+      resolvers ${config.home.addrs.router}
     }
   '';
 

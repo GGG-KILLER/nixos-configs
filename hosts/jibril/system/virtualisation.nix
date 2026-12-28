@@ -16,7 +16,7 @@
       default-address-pools = [
         # 4096 subnets with 256 usable hosts per subnet
         {
-          base = "172.17.0.0/12";
+          base = "172.16.0.0/12";
           size = 24;
         }
         # 4096 subnets with 14 usable hosts per subnet
