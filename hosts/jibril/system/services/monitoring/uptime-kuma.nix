@@ -15,7 +15,6 @@
   # CREATEROLE/REPLICATION and no table/schema grants, so it can do nothing but
   # connect. The clause is a pre-computed SCRAM-SHA-256 hash (not the plaintext
   # password), which Postgres stores verbatim instead of re-hashing.
-  # Connection string: postgres://uptime_kuma:GSEwEG224sYjRf2abGWmL153lnGRZSI@127.0.0.1:5432/postgres
   services.postgresql.ensureUsers = [
     {
       name = "uptime_kuma";

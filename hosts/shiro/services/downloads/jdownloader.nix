@@ -10,7 +10,7 @@
     virtualisation.oci-containers.containers.jdownloader = rec {
       imageFile = self.packages.${system}.docker-images."jlesage/jdownloader-2:latest";
       image = imageFile.destNameTag;
-      ports = [ "${toString config.shiro.ports.jdownloader}:5800" ];
+      ports = [ "127.0.0.1:${toString config.shiro.ports.jdownloader}:5800" ];
       volumes = [
         "/var/lib/jdownloader2:/config"
         "/storage/animu:/mnt/animu"

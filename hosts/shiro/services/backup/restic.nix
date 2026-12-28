@@ -62,8 +62,8 @@
         /var/lib/jellyfin/plugins/configurations/*/cache
         /var/lib/jellyfin/transcodes
         /var/lib/jellyfin/var-cache
-        /var/lib/qbittorrent/qbittorrent/qBittorrent/data/GeoDB
-        /var/lib/qbittorrent/qbittorrent/qBittorrent/data/logs
+        /var/lib/qBittorrent/qBittorrent/data/GeoDB
+        /var/lib/qBittorrent/qBittorrent/data/logs
         /var/lib/sonarr/asp
         /var/lib/sonarr/logs
         /var/lib/sonarr/MediaCover

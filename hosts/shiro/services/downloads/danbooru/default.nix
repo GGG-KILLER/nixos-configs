@@ -146,7 +146,7 @@ in
         "-e"
         "/dev/stderr"
       ];
-      ports = [ "${toString config.shiro.ports.danbooru}:3000" ];
+      ports = [ "127.0.0.1:${toString config.shiro.ports.danbooru}:3000" ];
       dependsOn = [ "danbooru-danbooru" ];
 
       environment = {

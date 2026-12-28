@@ -4,7 +4,8 @@
 # except traffic to ourselves and to the LAN. The physical `enp6s0` link keeps the
 # LAN default route so wg-quick can reach the Mullvad endpoint underneath the tunnel.
 #
-# The kill switch is its own early-boot unit (`vpn-killswitch`), independent of wg-quick, so
+# The kill switch (covering both the host's own traffic and traffic forwarded from Docker
+# containers) is its own early-boot unit (`vpn-killswitch`), independent of wg-quick, so
 # it is in place before the network comes up and stays in place if the tunnel fails to start
 # or goes away: the host then loses internet access instead of leaking through the LAN link.
 {
@@ -57,7 +58,8 @@ in
   };
 
   # Kill switch: reject anything that would leave via a non-VPN path, except the tunnel's own
-  # encrypted packets, traffic to ourselves, and traffic to the LAN. Stopping this unit leaves the
+  # encrypted packets, traffic to ourselves, and traffic to the LAN. Container traffic is
+  # handled by a second chain hooked into DOCKER-USER. Stopping this unit leaves the
   # rules in place (fail closed); starting it again replaces the chain's contents atomically.
   systemd.services.vpn-killswitch = {
     description = "Block egress that does not go through the VPN";
@@ -96,6 +98,24 @@ in
       EOF
 
       ${iptables} -C OUTPUT -j $chain 2>/dev/null || ${iptables} -I OUTPUT -j $chain
+
+      # Same for traffic forwarded from containers (OUTPUT only sees the host's own packets).
+      # Docker evaluates DOCKER-USER before any of its own rules, so the jump lives there; the
+      # chain is created here too so the rules are in place before Docker ever starts.
+      fwchain=$chain-forward
+      ${getExe' pkgs.iptables "iptables-restore"} --noflush <<EOF
+      *filter
+      :$fwchain - [0:0]
+      # LAN (published ports, router DNS) and container-to-container/host traffic stay local.
+      -A $fwchain -d 10.0.0.0/8 -j RETURN
+      -A $fwchain -d 172.16.0.0/12 -j RETURN
+      # Everything else may only leave through the tunnel.
+      -A $fwchain -o ${wg-interface} -j RETURN
+      -A $fwchain -j REJECT
+      COMMIT
+      EOF
+      ${iptables} -N DOCKER-USER 2>/dev/null || true
+      ${iptables} -C DOCKER-USER -j $fwchain 2>/dev/null || ${iptables} -I DOCKER-USER 1 -j $fwchain
 
       # The alert user's lookups skip wg-quick's catch-all tunnel routing rule, so they use the
       # LAN default route. Harmless while the tunnel is down.
@@ -284,6 +304,8 @@ in
     ];
     wants = [ "network-online.target" ];
     wantedBy = [ "multi-user.target" ];
+    # resolved forgets per-link settings when it restarts; restart along with it to re-apply them.
+    partOf = [ "systemd-resolved.service" ];
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;

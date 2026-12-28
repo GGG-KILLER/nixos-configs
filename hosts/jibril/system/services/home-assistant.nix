@@ -86,17 +86,13 @@ in
     image = imageFile.destNameTag;
     dependsOn = [ "hass-mqtt" ];
     networks = [ "home-assistant" ];
-    # ports = [ "127.0.0.1:${toString config.jibril.ports.home-assistant}:8123" ];
-    ports = [ "${toString config.jibril.ports.home-assistant}:8123" ];
+    ports = [ "127.0.0.1:${toString config.jibril.ports.home-assistant}:8123" ];
     volumes = [ "${hassDataDir}:/config" ];
     environment = {
       TZ = config.time.timeZone;
     };
     extraOptions = [ "--ipc=none" ];
   };
-
-  # TODO: Remove once setup is done
-  networking.firewall.allowedTCPPorts = [ config.jibril.ports.home-assistant ];
 
   services.caddy.virtualHosts = {
     "hass.lan".extraConfig = ''

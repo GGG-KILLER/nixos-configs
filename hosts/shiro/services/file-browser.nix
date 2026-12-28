@@ -9,7 +9,7 @@
     imageFile = self.packages.${system}.docker-images."zer0tonin/mikochi:latest";
     image = imageFile.destNameTag;
     user = "${toString config.users.users.file-browser.uid}:${toString config.users.groups.data-members.gid}";
-    ports = [ "${toString config.shiro.ports.mikochi}:61252" ];
+    ports = [ "127.0.0.1:${toString config.shiro.ports.mikochi}:61252" ];
     environment = {
       HOST = "0.0.0.0:61252";
       USERNAME = "ggg";
