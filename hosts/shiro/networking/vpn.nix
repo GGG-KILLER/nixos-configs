@@ -102,7 +102,7 @@ in
       # Same for traffic forwarded from containers (OUTPUT only sees the host's own packets).
       # Docker evaluates DOCKER-USER before any of its own rules, so the jump lives there; the
       # chain is created here too so the rules are in place before Docker ever starts.
-      fwchain=$chain-forward
+      fwchain=${wg-interface}-ks-fwd
       ${getExe' pkgs.iptables "iptables-restore"} --noflush <<EOF
       *filter
       :$fwchain - [0:0]
