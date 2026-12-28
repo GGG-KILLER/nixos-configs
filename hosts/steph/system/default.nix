@@ -9,7 +9,6 @@
     ./desktop
     ./services
     ./boot.nix
-    ./firejail.nix
     ./hardening.nix
     ./kernel.nix
     ./programs.nix
