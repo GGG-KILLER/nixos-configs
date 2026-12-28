@@ -1,8 +1,12 @@
 { pkgs, ... }:
 {
   imports = [
-    ./audio
     ./programs.nix
+  ];
+
+  # Audio
+  ggg.audio.disabledDevices = [
+    "alsa_card.usb-Sonix_Technology_Co.__Ltd._USB_2.0_Camera_SN0001-02" # Webcam
   ];
 
   # KDE

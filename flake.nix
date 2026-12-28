@@ -106,20 +106,25 @@
 
       nixosModules.oci-containers-networks = import ./modules/oci-containers/networks.nix;
       nixosModules.angrr = import ./modules/angrr.nix;
+      nixosModules.audio = import ./modules/desktop/audio.nix;
+      nixosModules.base-profile = import ./modules/base/profile.nix;
       nixosModules.caddy = import ./modules/caddy.nix;
       nixosModules.common-programs = import ./modules/common/common-programs.nix;
       nixosModules.desktop-profile = import ./modules/desktop/profile.nix;
       nixosModules.dns-cache = import ./modules/dns-cache.nix;
+      nixosModules.fonts = import ./modules/desktop/fonts.nix;
       nixosModules.groups = import ./modules/common/groups.nix;
       nixosModules.hm-cleanup = import ./modules/common/hm-cleanup.nix;
       nixosModules.home-network-addrs = import ./modules/home/network-addrs.nix;
       nixosModules.home-pki = import ./modules/home-pki;
       nixosModules.i18n = import ./modules/common/i18n.nix;
       nixosModules.iperf3 = import ./modules/iperf3.nix;
+      nixosModules.nix-ld = import ./modules/desktop/nix-ld.nix;
       nixosModules.nix-settings = import ./modules/common/nix-settings.nix;
       nixosModules.nixpkgs-wayland = import ./modules/desktop/nixpkgs-wayland.nix;
       nixosModules.server-profile = import ./modules/server/profile.nix;
       nixosModules.server-services = import ./modules/server/services;
+      nixosModules.smartd = import ./modules/smartd.nix;
       nixosModules.sudo-rs = import ./modules/common/sudo-rs.nix;
       nixosModules.users-service-users = import ./modules/common/users/service-users.nix;
       nixosModules.users-ggg = import ./modules/common/users/ggg.nix;

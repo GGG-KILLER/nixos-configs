@@ -8,13 +8,7 @@ in
 
   config = mkIf cfg.enable {
     programs.zsh.enable = true;
-    programs.zsh.autosuggestions.enable = true;
     programs.zsh.enableCompletion = true;
-    programs.zsh.syntaxHighlighting.enable = true;
-    programs.zsh.syntaxHighlighting.highlighters = [
-      "main"
-      "brackets"
-    ];
     programs.zsh.enableLsColors = true;
     programs.zsh.vteIntegration = true;
     programs.zsh.setOptions = [
@@ -44,13 +38,8 @@ in
       "SHORT_LOOPS" # Allow the short form of loops
     ];
 
-    programs.zsh.ohMyZsh.enable = true;
-    programs.zsh.ohMyZsh.theme = "dpoggi";
-    programs.zsh.ohMyZsh.plugins = [
-      "encode64"
-      "sudo"
-      "timer"
-    ];
+    # Autosuggestions, syntax highlighting and oh-my-zsh are configured through home-manager
+    # (see users/ggg.nix); enabling them here too would initialise everything twice.
 
     environment.pathsToLink = [ "/share/zsh" ];
   };

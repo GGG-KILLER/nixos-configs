@@ -16,6 +16,7 @@
     self.nixosModules.angrr
     self.nixosModules.caddy
     self.nixosModules.dns-cache
+    self.nixosModules.smartd
     self.nixosModules.iperf3
     ./system
     ./users/ggg
@@ -47,11 +48,6 @@
 
   # Allow unfree stuff.
   nixpkgs.config.allowUnfree = true;
-
-  # Enable the OpenSSH daemon.
-  services.openssh.enable = true;
-  services.openssh.openFirewall = true;
-  programs.ssh.package = pkgs.openssh_hpn;
 
   # Firmware
   services.fwupd.enable = true;

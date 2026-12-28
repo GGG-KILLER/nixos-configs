@@ -5,7 +5,6 @@
   self,
   inputs,
   system,
-  pkgs,
   ...
 }:
 {
@@ -39,11 +38,6 @@
     hostName = "steph";
     hostId = "6967af45";
   };
-
-  # Enable the OpenSSH daemon.
-  services.openssh.enable = true;
-  services.openssh.openFirewall = true;
-  programs.ssh.package = pkgs.openssh_hpn;
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions

@@ -9,10 +9,16 @@
   };
 
   config = lib.mkIf config.ggg.angrr.enable {
+    # angrr only removes stale GC roots; nix-gc does the actual collecting. angrr runs right before
+    # nix-gc.service (services.angrr.enableNixGcIntegration), so its retention policy alone decides
+    # what is collected. No `--delete-older-than` here, since that would override the policy.
+    nix.gc = {
+      automatic = true;
+      dates = config.ggg.angrr.schedule;
+    };
+
     services.angrr = {
       enable = true;
-      timer.enable = true;
-      timer.dates = config.ggg.angrr.schedule;
       settings = {
         temporary-root-policies = {
           direnv = {

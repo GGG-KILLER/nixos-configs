@@ -12,6 +12,7 @@
     self.nixosModules.home-network-addrs
     self.nixosModules.caddy
     self.nixosModules.dns-cache
+    self.nixosModules.smartd
     ./hardware
     ./services
     ./users
@@ -23,7 +24,6 @@
     ./networking
     ./ports.nix
     ./secrets.nix
-    ./store.nix
     ./virtualisation.nix
   ];
 
@@ -51,11 +51,6 @@
     parted
     btrfs-progs
   ];
-
-  # SSH
-  services.openssh.enable = true;
-  services.openssh.openFirewall = true;
-  programs.ssh.package = pkgs.openssh_hpn;
 
   # Firmware
   services.fwupd.enable = true;

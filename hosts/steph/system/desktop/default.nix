@@ -11,7 +11,6 @@ let
 in
 {
   imports = [
-    ./audio
     ./kde.nix
   ];
 
@@ -20,6 +19,9 @@ in
     "openssl-1.1.1w"
     "rider-2026.2.4" # TODO: Remove once NixOS/nixpkgs#593357 hits unstable
   ];
+
+  # Fix audio crackling during high CPU workloads and/or gaming while screensharing and voice chatting
+  ggg.audio.quantum = 512;
 
   environment.systemPackages = with pkgs; [
     # Audio

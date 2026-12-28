@@ -5,7 +5,6 @@
   self,
   inputs,
   system,
-  pkgs,
   ...
 }:
 {
@@ -41,11 +40,6 @@
     hostName = "sora";
     hostId = "6967af45";
   };
-
-  # Enable the OpenSSH daemon.
-  services.openssh.enable = true;
-  services.openssh.openFirewall = true;
-  programs.ssh.package = pkgs.openssh_hpn;
 
   networking.firewall.allowedTCPPorts = [
     3389
