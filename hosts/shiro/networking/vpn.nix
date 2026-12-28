@@ -27,6 +27,8 @@ let
   notifyUid = 850;
   # While every server stays unreachable, repeat the alert this often.
   alertRepeatMinutes = 30;
+  # How long the tunnel interface may be missing (wg-quick restarting itself) before alerting.
+  downGraceMinutes = 10;
 in
 {
   networking.wg-quick.interfaces.${wg-interface} = {
@@ -117,6 +119,7 @@ in
       pkgs.gnugrep
       pkgs.util-linux
       pkgs.bash
+      pkgs.systemd
     ];
     serviceConfig.Type = "oneshot";
     script = ''
@@ -127,9 +130,9 @@ in
 
       export webhook=${config.my.secrets.discord.webhook}  # exported for the bash -c below
       repeat_minutes=${toString alertRepeatMinutes}
+      grace_minutes=${toString downGraceMinutes}
       flag=/run/mullvad-failover.alerted  # exists while an outage alert is outstanding
-
-      ip link show "$iface" >/dev/null 2>&1 || exit 0
+      down=/run/mullvad-failover.down-since  # exists while the interface is missing
 
       post() { # post <curl args...> -- sends a Discord message with $message
         curl -sS -m 15 -H 'Content-Type: application/json' \
@@ -147,6 +150,39 @@ in
         message="✅ shiro: Mullvad VPN is reachable again" post || true
         rm -f "$flag"
       }
+
+      # Alert about an outage ($1 describes it), repeating every $repeat_minutes while it lasts.
+      # The flag holds when the outage began; its mtime is when we last alerted.
+      alert() {
+        now=$(date +%s)
+        if [ -f "$flag" ]; then
+          read -r since <"$flag"
+          [ $(( now - $(stat -c %Y "$flag") )) -ge $(( repeat_minutes * 60 )) ] || return 0
+          text="🚨 shiro: $1 (still unresolved after $(( (now - since) / 60 )) minutes)"
+        else
+          since=$now
+          text="🚨 shiro: $1"
+        fi
+        if notify_direct "$text"; then
+          echo "$since" >"$flag"
+        else
+          echo "failed to send the Discord alert" >&2
+        fi
+      }
+
+      # A missing interface is normal for a moment while wg-quick restarts itself, so only
+      # treat it as an outage once it has been gone for the grace period.
+      if ! ip link show "$iface" >/dev/null 2>&1; then
+        now=$(date +%s)
+        [ -f "$down" ] || echo "$now" >"$down"
+        read -r down_since <"$down"
+        [ $(( now - down_since )) -ge $(( grace_minutes * 60 )) ] || exit 0
+        state=$(systemctl show -p ActiveState -p SubState --value wg-quick-$iface.service | paste -sd/)
+        echo "$iface has been missing for over $grace_minutes minutes (wg-quick-$iface: $state)" >&2
+        alert "the $iface tunnel interface is missing (wg-quick-$iface: $state)."
+        exit 1
+      fi
+      rm -f "$down"
 
       # Binding to the interface forces the probe through the tunnel regardless of routing.
       connected() {
@@ -201,21 +237,7 @@ in
       done
 
       echo "no Mullvad server is reachable" >&2
-      now=$(date +%s)
-      if [ -f "$flag" ]; then
-        # Already alerted: the flag holds when the outage began, its mtime when we last alerted.
-        read -r since <"$flag"
-        [ $(( now - $(stat -c %Y "$flag") )) -ge $(( repeat_minutes * 60 )) ] || exit 1
-        text="🚨 shiro: still no Mullvad server reachable after $(( (now - since) / 60 )) minutes. The kill switch is blocking all traffic."
-      else
-        since=$now
-        text="🚨 shiro: none of the ''${#servers[@]} Mullvad servers is reachable. The kill switch is blocking all traffic."
-      fi
-      if notify_direct "$text"; then
-        echo "$since" >"$flag"
-      else
-        echo "failed to send the Discord alert" >&2
-      fi
+      alert "none of the ''${#servers[@]} Mullvad servers are reachable. The kill switch is blocking all traffic."
       exit 1
     '';
   };
