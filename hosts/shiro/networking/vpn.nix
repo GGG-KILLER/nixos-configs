@@ -12,12 +12,21 @@
 let
   inherit (lib) getExe getExe';
   secrets = config.my.secrets.vpn.mullvad;
+  primary = lib.head secrets.servers;
 
   wg-interface = "wg-mullvad";
 
   iptables = getExe' pkgs.iptables "iptables";
   wg = getExe pkgs.wireguard-tools;
   resolvectl = getExe' pkgs.systemd "resolvectl";
+  ip = getExe' pkgs.iproute2 "ip";
+
+  # Unprivileged user the failover watchdog uses to send the "all servers down" alert. It is the
+  # only identity allowed to bypass the tunnel (see the kill switch), because the alert can't go
+  # through a tunnel that is down.
+  notifyUid = 850;
+  # While every server stays unreachable, repeat the alert this often.
+  alertRepeatMinutes = 30;
 in
 {
   networking.wg-quick.interfaces.${wg-interface} = {
@@ -38,11 +47,16 @@ in
       # Allow traffic to Docker's bridge networks (host <-> container, e.g. docker-proxy's
       # backend connections for published ports). Never leaves the box, so no tunnel leak.
       ${iptables} -A ${wg-interface}-killswitch -d 172.16.0.0/12 -j RETURN
+      # The outage alert user may talk to the internet directly, and its lookups skip the tunnel
+      # routing table (wg-quick's catch-all rule) so they use the LAN default route.
+      ${iptables} -A ${wg-interface}-killswitch -m owner --uid-owner ${toString notifyUid} -j RETURN
+      ${ip} rule add uidrange ${toString notifyUid}-${toString notifyUid} lookup main pref 100
       # Everything else may only leave through the tunnel.
       ${iptables} -A ${wg-interface}-killswitch ! -o ${wg-interface} -j REJECT
       ${iptables} -I OUTPUT -j ${wg-interface}-killswitch
     '';
     preDown = ''
+      ${ip} rule del uidrange ${toString notifyUid}-${toString notifyUid} lookup main pref 100
       ${iptables} -D OUTPUT -j ${wg-interface}-killswitch
       ${iptables} -F ${wg-interface}-killswitch
       ${iptables} -X ${wg-interface}-killswitch
@@ -50,10 +64,146 @@ in
 
     peers = [
       {
-        inherit (secrets) endpoint publicKey;
+        inherit (primary) endpoint publicKey;
         allowedIPs = [ "0.0.0.0/0" ];
+        # Keeps the tunnel (and NAT mapping) alive while idle.
+        persistentKeepalive = 25;
       }
     ];
+  };
+
+  # Failover: WireGuard is connectionless, so a dead server fails silently (no handshake, no
+  # error). The watchdog pings a few public hosts through the tunnel and, if that fails, swaps the peer at
+  # runtime with `wg set`, trying the servers in priority order. Address, DNS, routes and the kill switch (fwmark
+  # based) are identical for all servers, so nothing else needs to change.
+  users.groups.vpn-notify.gid = notifyUid;
+  users.users.vpn-notify = {
+    isSystemUser = true;
+    uid = notifyUid;
+    group = "vpn-notify";
+  };
+
+  systemd.services.mullvad-failover = {
+    description = "Fail over to another Mullvad server if the tunnel stops working";
+    after = [ "wg-quick-${wg-interface}.service" ];
+    path = [
+      pkgs.wireguard-tools
+      pkgs.coreutils
+      pkgs.iputils
+      pkgs.iproute2
+      pkgs.curl
+      pkgs.dnsutils
+      pkgs.gnugrep
+      pkgs.util-linux
+      pkgs.bash
+    ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      iface=${wg-interface}
+      # Independent of Mullvad and of each other; the tunnel counts as up if any answers.
+      probes=(1.1.1.1 9.9.9.9 8.8.8.8)
+      wait=15        # seconds to wait for connectivity after switching
+
+      export webhook=${config.my.secrets.discord.webhook}  # exported for the bash -c below
+      repeat_minutes=${toString alertRepeatMinutes}
+      flag=/run/mullvad-failover.alerted  # exists while an outage alert is outstanding
+
+      ip link show "$iface" >/dev/null 2>&1 || exit 0
+
+      post() { # post <curl args...> -- sends a Discord message with $message
+        curl -sS -m 15 -H 'Content-Type: application/json' \
+          -d "{\"content\": \"$message\"}" "$@" "$webhook" >/dev/null
+      }
+      # The tunnel is down, so the alert has to bypass it: resolve through the LAN router (the
+      # tunnel's DNS is unreachable) and send as the one user the kill switch exempts.
+      notify_direct() {
+        addr=$(dig +short +time=3 +tries=1 @${config.home.addrs.router} discord.com A | grep -m1 -E '^[0-9.]+$') || return 1
+        message=$1 setpriv --reuid=${toString notifyUid} --regid=${toString notifyUid} --clear-groups \
+          bash -c "$(declare -f post); post --resolve discord.com:443:$addr"
+      }
+      recovered() {
+        [ -f "$flag" ] || return 0
+        message="✅ shiro: Mullvad VPN is reachable again" post || true
+        rm -f "$flag"
+      }
+
+      # Binding to the interface forces the probe through the tunnel regardless of routing.
+      connected() {
+        for probe in "''${probes[@]}"; do
+          ping -I "$iface" -c1 -W3 "$probe" >/dev/null 2>&1 && return 0
+        done
+        return 1
+      }
+      # Retries for up to $wait seconds (each failed round already takes up to ~9s).
+      wait_connected() {
+        end=$(( $(date +%s) + wait ))
+        while [ "$(date +%s)" -lt "$end" ]; do
+          connected && return 0
+          sleep 1
+        done
+        return 1
+      }
+
+      if connected; then
+        recovered
+        exit 0
+      fi
+
+      current=$(wg show "$iface" peers | head -n1)
+      echo "cannot reach any of ''${probes[*]} through $current, failing over"
+
+      servers=(
+        ${lib.concatMapStringsSep "\n        " (
+          s: "\"${s.name} ${s.endpoint} ${s.publicKey}\""
+        ) secrets.servers}
+      )
+
+      # Start after the current server and wrap around.
+      start=0
+      for i in "''${!servers[@]}"; do
+        read -r _ _ key <<<"''${servers[$i]}"
+        [ "$key" = "$current" ] && start=$(( i + 1 ))
+      done
+
+      for n in $(seq 0 $(( ''${#servers[@]} - 1 ))); do
+        read -r name endpoint key <<<"''${servers[$(( (start + n) % ''${#servers[@]} ))]}"
+        [ "$key" = "$current" ] && continue
+        echo "trying $name ($endpoint)"
+        wg set "$iface" peer "$key" endpoint "$endpoint" allowed-ips 0.0.0.0/0 persistent-keepalive 25
+        wg set "$iface" peer "$current" remove
+        current=$key
+        if wait_connected; then
+          echo "connected to $name"
+          recovered
+          exit 0
+        fi
+      done
+
+      echo "no Mullvad server is reachable" >&2
+      now=$(date +%s)
+      if [ -f "$flag" ]; then
+        # Already alerted: the flag holds when the outage began, its mtime when we last alerted.
+        read -r since <"$flag"
+        [ $(( now - $(stat -c %Y "$flag") )) -ge $(( repeat_minutes * 60 )) ] || exit 1
+        text="🚨 shiro: still no Mullvad server reachable after $(( (now - since) / 60 )) minutes. The kill switch is blocking all traffic."
+      else
+        since=$now
+        text="🚨 shiro: none of the ''${#servers[@]} Mullvad servers is reachable. The kill switch is blocking all traffic."
+      fi
+      if notify_direct "$text"; then
+        echo "$since" >"$flag"
+      else
+        echo "failed to send the Discord alert" >&2
+      fi
+      exit 1
+    '';
+  };
+  systemd.timers.mullvad-failover = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnBootSec = "1min";
+      OnUnitInactiveSec = "30s";
+    };
   };
 
   # Split DNS: `*.lan` is resolved by the LAN router, everything else goes through the
