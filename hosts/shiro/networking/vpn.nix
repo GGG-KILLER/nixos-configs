@@ -38,6 +38,16 @@ in
     # Kill switch: drop anything that would leave via a non-VPN path, except the
     # tunnel's own encrypted packets, traffic to ourselves, and traffic to the LAN.
     postUp = ''
+      # wg-quick doesn't abort when a hook line fails, so do it ourselves: a half-installed kill
+      # switch must fail the unit instead of looking healthy.
+      set -e
+
+      # Clear leftovers of a previous failed run so starting is idempotent.
+      while ${iptables} -D OUTPUT -j ${wg-interface}-killswitch 2>/dev/null; do :; done
+      ${iptables} -F ${wg-interface}-killswitch 2>/dev/null || true
+      ${iptables} -X ${wg-interface}-killswitch 2>/dev/null || true
+      ${ip} rule del uidrange ${toString notifyUid}-${toString notifyUid} lookup main pref 100 2>/dev/null || true
+
       ${iptables} -N ${wg-interface}-killswitch
       # WireGuard's own packets carry the interface fwmark and must reach the endpoint.
       ${iptables} -A ${wg-interface}-killswitch -m mark --mark $(${wg} show ${wg-interface} fwmark) -j RETURN
