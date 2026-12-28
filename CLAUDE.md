@@ -50,12 +50,17 @@ There is no test suite — verification is "does it build" via `./nh-os.sh build
 - `packages`: auto-discovered from `./packages` with `lib.packagesFromDirectoryRecursive` for x86_64-linux, aarch64-linux, aarch64-darwin. `ggg-all-systems` is a `linkFarm` of every host's `system.build.toplevel`. (`default.nix` at the root exposes the same packages for `import ./.`, used by the update scripts.)
 
 ### Hosts (`hosts/<host>/`)
-Each host's `configuration.nix` is the file passed to `mkConfig`. Hosts compose by importing a **profile** module (`self.nixosModules.desktop-profile` or `server-profile`) plus opt-in feature modules. Newer hosts (`sora`, `jibril`) split config into `./hardware`, `./system`, `./users/ggg` subdirectories; older ones (`shiro`) keep flatter `*.nix` files. Hardware is described via [nixos-facter](https://github.com/nix-community/nixos-facter) `facter.json` reports where possible.
+Each host's `configuration.nix` is the file passed to `mkConfig`. Hosts compose by importing a **profile** module (`self.nixosModules.desktop-profile` or `server-profile`) plus opt-in feature modules. Newer hosts (`sora`, `steph`, `jibril`) split config into `./hardware`, `./system`, `./users/ggg` subdirectories; `shiro` keeps flatter `*.nix` files plus `./services`. Hardware is described via [nixos-facter](https://github.com/nix-community/nixos-facter) `facter.json` reports where possible.
 
 Hosts: `shiro` = NAS, `jibril` = home server (most hosted services live under `hosts/jibril/system/services/`), `sora` = desktop/Steam-Deck-like, `steph` = laptop.
 
 ### Modules (`modules/`)
-Shared modules are exported through `flake.nix`'s `nixosModules` and imported by name. Two **profiles** (`modules/desktop/profile.nix`, `modules/server/profile.nix`) bundle the common set (`common-programs`, `ggg-password`, `ggg-programs`, `groups`, `i18n`, `nix-settings`, `users`, `zsh`, etc.); hosts import a profile then add extras.
+Shared modules are exported through `flake.nix`'s `nixosModules` and imported by name. Three **profiles** bundle the common sets; hosts import `desktop-profile` or `server-profile` then add extras:
+- `base-profile` (`modules/base/profile.nix`): shared by both of the others — `common-programs`, `groups`, `hm-cleanup`, `i18n`, `nix-settings`, `home-pki`, `sudo-rs`, `users-ggg`, `users-service-users`, `zsh`, plus SSH (with `openssh_hpn`), `.lan` domain and shared sysctls.
+- `desktop-profile` (`modules/desktop/profile.nix`): base + `audio` (PipeWire/WirePlumber 0.5 JSON config; `ggg.audio.quantum`/`disabledDevices` per host), `fonts`, `nix-ld`, `nixpkgs-wayland`.
+- `server-profile` (`modules/server/profile.nix`): base + `server-services` (e.g. the lm-sensors exporter).
+
+Other opt-in modules: `angrr` (also owns `nix.gc`; angrr runs before `nix-gc.service`, so its retention policy decides what is collected — don't add `--delete-older-than`), `smartd` (smartd with Discord notifications, webhook from a URL or a runtime file), `caddy`, `dns-cache`, `iperf3`, `xbox-controller`, `oci-containers-networks`.
 
 Custom options live under the **`ggg.*` namespace** (e.g. `ggg.angrr.enable`). When adding configurable behavior, follow this convention: define `options.ggg.<feature>` with `mkEnableOption` and gate `config` behind `mkIf`.
 

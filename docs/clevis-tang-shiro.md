@@ -11,10 +11,12 @@ shiro's Clevis/Tang setup; everything not mentioned here (disko wrapping style
 where applicable, the in-place `cryptsetup reencrypt` migration mechanics,
 header backup, etc.) follows that doc unchanged.
 
-**Status: Piece 1 (Tang on jibril) is implemented and deployed** (commit
-`f6f7aae`, and already proven working end-to-end by shiro's ZFS `storage`
-Clevis unlock). Pieces 2 and 3 (shiro's root LUKS config + migration) are not
-yet executed.
+**Status: all three pieces are implemented and deployed.** Piece 1 (Tang on
+jibril, commit `f6f7aae`) was proven end-to-end by shiro's ZFS `storage` Clevis
+unlock; Pieces 2 and 3 (shiro's root LUKS config in `hosts/shiro/luks.nix` with
+the committed `hosts/shiro/root.jwe`, plus the in-place migration) have been
+carried out. The sections below are kept as the design record and migration
+runbook.
 
 ## Why Clevis + Tang, and why the passphrase stays
 
@@ -163,7 +165,7 @@ port):
 Reference for the per-service pattern: `hosts/jibril/system/services/postgres.nix`,
 `docker-registry.nix` (fixed port + firewall open), `hosts/jibril/ports.nix`.
 
-## Piece 2 — shiro config changes
+## Piece 2 — shiro config changes (done)
 
 Root today: btrfs directly on a partition, inner filesystem UUID
 `65c29b59-a760-426f-af56-85a6b4c5da13`, declared by hand in
@@ -230,7 +232,7 @@ Notes:
   file, not a shared `nixosModules` entry. `config.home.addrs` is already
   available on shiro via `self.nixosModules.home-network-addrs`.
 
-## Piece 3 — migration (in-place, no spare drive)
+## Piece 3 — migration (in-place, no spare drive) (done)
 
 Reuse `luks-root-encryption.md`'s "Deploying the migration itself" section for
 the bulk of the mechanics (rescue/kexec + shrink + `cryptsetup reencrypt
