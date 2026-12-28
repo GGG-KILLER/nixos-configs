@@ -72,15 +72,11 @@
           # CRT files (PEM-encoded) for Linux trust stores
           openssl x509 -in "$rootCert" -outform PEM -out "$out"/root.crt
           openssl x509 -in "$intermediateCert" -outform PEM -out "$out"/intermediate.crt
-
-          # DER files
-          openssl x509 -in "$rootCert" -outform DER -out "$out"/root.der
-          openssl x509 -in "$intermediateCert" -outform DER -out "$out"/intermediate.der
         ''
     }
 
     # Force file downloads
-    @certs path *.pem *.cer *.crt *.der
+    @certs path *.pem *.cer *.crt
     header @certs Content-Disposition "attachment"
 
     file_server {
