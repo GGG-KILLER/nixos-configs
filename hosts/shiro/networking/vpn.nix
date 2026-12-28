@@ -82,6 +82,17 @@ in
     ];
   };
 
+  # wg-quick aborts (and removes the interface) if anything in its setup fails, e.g. resolved not
+  # being up yet for the `dns` option at boot, or a stale kill switch chain. Keep retrying so a
+  # transient failure heals itself instead of leaving the host without a tunnel.
+  systemd.services."wg-quick-${wg-interface}" = {
+    startLimitIntervalSec = 0;
+    serviceConfig = {
+      Restart = "on-failure";
+      RestartSec = "10s";
+    };
+  };
+
   # Failover: WireGuard is connectionless, so a dead server fails silently (no handshake, no
   # error). The watchdog pings a few public hosts through the tunnel and, if that fails, swaps the peer at
   # runtime with `wg set`, trying the servers in priority order. Address, DNS, routes and the kill switch (fwmark
