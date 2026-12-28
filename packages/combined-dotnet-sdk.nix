@@ -4,8 +4,6 @@
   combinePackages [
     sdk_11_0-bin
     sdk_10_0-bin
-    sdk_9_0-bin
-    sdk_8_0-bin
   ]
 ).overrideAttrs
   (prev: {

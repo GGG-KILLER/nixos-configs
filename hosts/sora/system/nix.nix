@@ -7,7 +7,7 @@
     http-connections = 0;
     max-jobs = "auto";
     max-substitution-jobs = 128;
-    min-free = 50 * 1024 * 1024 * 1024; # have at least 100 GiB free
+    min-free = 50 * 1024 * 1024 * 1024; # have at least 50 GiB free
     preallocate-contents = true;
     system-features = [ "gccarch-znver3" ];
     download-buffer-size = 500 * 1024 * 1024;

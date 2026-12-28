@@ -11,8 +11,8 @@
   };
 
   config.shiro.ports = {
-    nginx-http = 80;
-    nginx-https = 443;
+    caddy-http = 80;
+    caddy-https = 443;
 
     # Fixed ports: 60000-
 

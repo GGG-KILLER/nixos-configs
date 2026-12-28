@@ -18,7 +18,7 @@
   services.zfs.trim.enable = true;
   services.zfs.trim.interval = "daily";
 
-  # Enable ZED's pushbullet compat
+  # Send ZED notifications to Discord (via its Slack-compatible webhook)
   services.zfs.zed.settings = {
     ZED_DEBUG_LOG = "/tmp/zed.debug.log";
     ZED_NOTIFY_VERBOSE = "1";

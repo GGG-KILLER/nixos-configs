@@ -14,7 +14,6 @@
   services.prometheus.exporters.node.firewallFilter =
     "-p tcp -m tcp -s ${config.home.addrs.jibril} --dport ${toString config.services.prometheus.exporters.node.port}";
 
-  # NOTE: disabled for power saving.
   services.prometheus.exporters.smartctl.enable = true;
   services.prometheus.exporters.smartctl.listenAddress = config.my.networking.shiro.mainAddr;
   services.prometheus.exporters.smartctl.port = config.shiro.ports.prometheus-smartmontools-exporter;

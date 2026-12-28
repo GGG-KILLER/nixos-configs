@@ -11,7 +11,6 @@ in
   config = lib.mkIf (!config.cost-saving.enable || !config.cost-saving.disable-streaming) {
     # Jellyfin
     services.jellyfin = {
-      # enable = true; # TODO: Uncomment once NixOS/nixpkgs#149715 gets merged.
       user = "streamer";
       group = "data-members";
       package = pkgs.jellyfin;

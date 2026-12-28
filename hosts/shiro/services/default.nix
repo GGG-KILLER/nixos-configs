@@ -9,7 +9,7 @@
     ./file-browser.nix
     ./hd-idle.nix
     ./jellyfin.nix
-    ./nginx.nix
+    ./caddy.nix
     ./zfs.nix
   ];
 }
