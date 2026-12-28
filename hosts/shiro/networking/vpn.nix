@@ -3,6 +3,10 @@
 # Full-tunnel egress with a kill switch: everything leaves through `wg-mullvad`
 # except traffic to ourselves and to the LAN. The physical `enp6s0` link keeps the
 # LAN default route so wg-quick can reach the Mullvad endpoint underneath the tunnel.
+#
+# The kill switch is its own early-boot unit (`vpn-killswitch`), independent of wg-quick, so
+# it is in place before the network comes up and stays in place if the tunnel fails to start
+# or goes away: the host then loses internet access instead of leaking through the LAN link.
 {
   lib,
   pkgs,
@@ -17,7 +21,6 @@ let
   wg-interface = "wg-mullvad";
 
   iptables = getExe' pkgs.iptables "iptables";
-  wg = getExe pkgs.wireguard-tools;
   resolvectl = getExe' pkgs.systemd "resolvectl";
   ip = getExe' pkgs.iproute2 "ip";
 
@@ -25,6 +28,9 @@ let
   # only identity allowed to bypass the tunnel (see the kill switch), because the alert can't go
   # through a tunnel that is down.
   notifyUid = 850;
+  # Mark wg-quick puts on the tunnel's own (encrypted) packets so they can bypass both the
+  # tunnel routing table and the kill switch to reach the Mullvad endpoint.
+  fwmark = 51820;
   # While every server stays unreachable, repeat the alert this often.
   alertRepeatMinutes = 30;
   # How long the tunnel interface may be missing (wg-quick restarting itself) before alerting.
@@ -37,42 +43,8 @@ in
     dns = [ secrets.dns ];
     privateKeyFile = config.age.secrets."mullvad-privkey".path;
 
-    # Kill switch: drop anything that would leave via a non-VPN path, except the
-    # tunnel's own encrypted packets, traffic to ourselves, and traffic to the LAN.
-    postUp = ''
-      # wg-quick doesn't abort when a hook line fails, so do it ourselves: a half-installed kill
-      # switch must fail the unit instead of looking healthy.
-      set -e
-
-      # Clear leftovers of a previous failed run so starting is idempotent.
-      while ${iptables} -D OUTPUT -j ${wg-interface}-killswitch 2>/dev/null; do :; done
-      ${iptables} -F ${wg-interface}-killswitch 2>/dev/null || true
-      ${iptables} -X ${wg-interface}-killswitch 2>/dev/null || true
-      ${ip} rule del uidrange ${toString notifyUid}-${toString notifyUid} lookup main pref 100 2>/dev/null || true
-
-      ${iptables} -N ${wg-interface}-killswitch
-      # WireGuard's own packets carry the interface fwmark and must reach the endpoint.
-      ${iptables} -A ${wg-interface}-killswitch -m mark --mark $(${wg} show ${wg-interface} fwmark) -j RETURN
-      # Allow traffic to our own addresses and to the LAN (SSH/Caddy/monitoring replies, router DNS).
-      ${iptables} -A ${wg-interface}-killswitch -m addrtype --dst-type LOCAL -j RETURN
-      ${iptables} -A ${wg-interface}-killswitch -d 10.0.0.0/8 -j RETURN
-      # Allow traffic to Docker's bridge networks (host <-> container, e.g. docker-proxy's
-      # backend connections for published ports). Never leaves the box, so no tunnel leak.
-      ${iptables} -A ${wg-interface}-killswitch -d 172.16.0.0/12 -j RETURN
-      # The outage alert user may talk to the internet directly, and its lookups skip the tunnel
-      # routing table (wg-quick's catch-all rule) so they use the LAN default route.
-      ${iptables} -A ${wg-interface}-killswitch -m owner --uid-owner ${toString notifyUid} -j RETURN
-      ${ip} rule add uidrange ${toString notifyUid}-${toString notifyUid} lookup main pref 100
-      # Everything else may only leave through the tunnel.
-      ${iptables} -A ${wg-interface}-killswitch ! -o ${wg-interface} -j REJECT
-      ${iptables} -I OUTPUT -j ${wg-interface}-killswitch
-    '';
-    preDown = ''
-      ${ip} rule del uidrange ${toString notifyUid}-${toString notifyUid} lookup main pref 100
-      ${iptables} -D OUTPUT -j ${wg-interface}-killswitch
-      ${iptables} -F ${wg-interface}-killswitch
-      ${iptables} -X ${wg-interface}-killswitch
-    '';
+    # Pinned so the kill switch (a separate unit) can match on it; wg-quick would pick 51820 anyway.
+    extraOptions.FwMark = fwmark;
 
     peers = [
       {
@@ -84,10 +56,63 @@ in
     ];
   };
 
+  # Kill switch: reject anything that would leave via a non-VPN path, except the tunnel's own
+  # encrypted packets, traffic to ourselves, and traffic to the LAN. Stopping this unit leaves the
+  # rules in place (fail closed); starting it again replaces the chain's contents atomically.
+  systemd.services.vpn-killswitch = {
+    description = "Block egress that does not go through the VPN";
+    wantedBy = [ "sysinit.target" ];
+    wants = [ "network-pre.target" ];
+    before = [ "network-pre.target" ];
+    after = [ "systemd-modules-load.service" ];
+    unitConfig.DefaultDependencies = false;
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = ''
+      set -e
+      chain=${wg-interface}-killswitch
+
+      # `:chain` redeclares (and so empties) the chain inside the same transaction that refills
+      # it, so there is no window without rules when this runs on an already-active host.
+      ${getExe' pkgs.iptables "iptables-restore"} --noflush <<EOF
+      *filter
+      :$chain - [0:0]
+      # WireGuard's own packets carry the fwmark and must reach the endpoint.
+      -A $chain -m mark --mark ${toString fwmark} -j RETURN
+      # Traffic to our own addresses and to the LAN (SSH/Caddy/monitoring replies, router DNS).
+      -A $chain -m addrtype --dst-type LOCAL -j RETURN
+      -A $chain -d 10.0.0.0/8 -j RETURN
+      # Docker's bridge networks (host <-> container, e.g. docker-proxy's backend connections for
+      # published ports). Never leaves the box, so no tunnel leak.
+      -A $chain -d 172.16.0.0/12 -j RETURN
+      # The outage alert user may talk to the internet directly (see the failover watchdog).
+      -A $chain -m owner --uid-owner ${toString notifyUid} -j RETURN
+      # Everything else may only leave through the tunnel.
+      -A $chain -o ${wg-interface} -j RETURN
+      -A $chain -j REJECT
+      COMMIT
+      EOF
+
+      ${iptables} -C OUTPUT -j $chain 2>/dev/null || ${iptables} -I OUTPUT -j $chain
+
+      # The alert user's lookups skip wg-quick's catch-all tunnel routing rule, so they use the
+      # LAN default route. Harmless while the tunnel is down.
+      ${ip} rule del uidrange ${toString notifyUid}-${toString notifyUid} lookup main pref 100 2>/dev/null || true
+      ${ip} rule add uidrange ${toString notifyUid}-${toString notifyUid} lookup main pref 100
+    '';
+  };
+
   # wg-quick aborts (and removes the interface) if anything in its setup fails, e.g. resolved not
-  # being up yet for the `dns` option at boot, or a stale kill switch chain. Keep retrying so a
+  # being up yet for the `dns` option at boot. Keep retrying so a
   # transient failure heals itself instead of leaving the host without a tunnel.
   systemd.services."wg-quick-${wg-interface}" = {
+    # Never bring the tunnel up without the kill switch already in place: if it fails to start,
+    # neither does the tunnel (no internet beats an unprotected tunnel). Restarting the kill
+    # switch therefore restarts the tunnel too, with the rules staying in place meanwhile.
+    requires = [ "vpn-killswitch.service" ];
+    after = [ "vpn-killswitch.service" ];
     startLimitIntervalSec = 0;
     serviceConfig = {
       Restart = "on-failure";
@@ -179,7 +204,7 @@ in
         [ $(( now - down_since )) -ge $(( grace_minutes * 60 )) ] || exit 0
         state=$(systemctl show -p ActiveState -p SubState --value wg-quick-$iface.service | paste -sd/)
         echo "$iface has been missing for over $grace_minutes minutes (wg-quick-$iface: $state)" >&2
-        alert "the $iface tunnel interface is missing (wg-quick-$iface: $state)."
+        alert "the $iface tunnel interface is missing (wg-quick-$iface: $state). The kill switch is blocking all traffic."
         exit 1
       fi
       rm -f "$down"
