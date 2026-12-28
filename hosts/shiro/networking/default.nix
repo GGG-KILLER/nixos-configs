@@ -123,7 +123,6 @@ in
             "jibril.lan"
             "ca.lan"
             "docker.lan"
-            "postgres.lan"
             "prometheus.jibril.lan"
             "sso.lan"
           ];

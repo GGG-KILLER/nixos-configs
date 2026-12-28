@@ -96,9 +96,11 @@ in
     extensions = getExts package.pkgs;
   };
 
-  services.caddy.virtualHosts."postgres.lan".extraConfig = ''
-    reverse_proxy http://127.0.0.1:${toString config.services.pgadmin.port}
-  '';
+  # Consistent dumps (pg_dumpall) for restic to pick up from /var/backup/postgresql.
+  services.postgresqlBackup = {
+    enable = true;
+    startAt = "*-*-* 19:00:00";
+  };
 
   networking.firewall.allowedTCPPorts = [ config.jibril.ports.postgres ];
 }

@@ -33,10 +33,6 @@ in
     ggg
     shiro
   ];
-  "backup/restic-sora-pass.age".publicKeys = [
-    ggg
-    sora
-  ];
   "backup/restic-steph-pass.age".publicKeys = [
     ggg
     steph
@@ -50,30 +46,6 @@ in
   "steph/nix-github-token.age".publicKeys = [
     ggg
     steph
-  ];
-
-  # Sora
-  "sora/backup_password.age".publicKeys = [
-    ggg
-    sora
-  ];
-  "sora/backup_envfile.age".publicKeys = [
-    ggg
-    sora
-  ];
-
-  # Shared between home servers
-  "home/backup_password.age".publicKeys = [
-    ggg
-    sora
-    shiro
-    jibril
-  ];
-  "home/backup_envfile.age".publicKeys = [
-    ggg
-    sora
-    shiro
-    jibril
   ];
 
   # Jibril
@@ -94,18 +66,6 @@ in
 
   # Jibril - CA
   "jibril/ca/intermediate.key.age".publicKeys = [
-    ggg
-    jibril
-  ];
-
-  # Jibril - PostgreSQL
-  "jibril/pgsql/prd_pass.age".publicKeys = [
-    ggg
-    jibril
-  ];
-
-  # Jibril - Authentik
-  "jibril/authentik/authentik.env.age".publicKeys = [
     ggg
     jibril
   ];

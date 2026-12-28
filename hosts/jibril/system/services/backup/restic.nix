@@ -5,6 +5,18 @@
   ...
 }:
 {
+  # Make sure the database dumps are fresh before the file backup runs.
+  systemd.services.restic-backups-filesystem = {
+    wants = [
+      "postgresqlBackup.service"
+      "mysql-backup.service"
+    ];
+    after = [
+      "postgresqlBackup.service"
+      "mysql-backup.service"
+    ];
+  };
+
   services.restic.backups =
     let
       inherit (lib) mkMerge;
@@ -24,22 +36,6 @@
       };
     in
     {
-      # postgres = mkMerge [
-      #   base-settings
-      #   {
-      #     extraBackupArgs = [ "--tag postgres" ];
-      #     command = [
-      #       "sudo"
-      #       "-u"
-      #       "postgres"
-      #       "pg_dumpall"
-      #       "--host=127.0.0.1"
-      #       "--port=${toString config.jibril.ports.postgres}"
-      #       "-w"
-      #     ];
-      #     timerConfig.OnCalendar = "18:00";
-      #   }
-      # ];
       filesystem = mkMerge [
         base-settings
         {
@@ -59,6 +55,11 @@
               /var/cache
               /var/log
               /var/lib/grafana/data/log
+              /var/lib/docker
+              # Live database files are not safe to copy while running; the consistent dumps
+              # under /var/backup (see postgresqlBackup/mysqlBackup) are backed up instead.
+              /var/lib/pgsql-prd
+              /var/lib/mysql
             ''}"
           ];
           timerConfig.OnCalendar = "20:00";

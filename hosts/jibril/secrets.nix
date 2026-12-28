@@ -1,7 +1,6 @@
 { ... }:
 {
   age.secrets = {
-    "authentik/authentik.env".file = ../../secrets/jibril/authentik/authentik.env.age;
     "glorp.env".file = ../../secrets/jibril/glorp.env.age;
     "netprobesharp.env".file = ../../secrets/jibril/netprobesharp.env.age;
 
@@ -11,11 +10,6 @@
     grafana_secret_key = {
       file = ../../secrets/jibril/grafana/secret_key.age;
       owner = "grafana";
-    };
-
-    pgadmin-pass = {
-      file = ../../secrets/jibril/pgsql/prd_pass.age;
-      owner = "996";
     };
   };
 }

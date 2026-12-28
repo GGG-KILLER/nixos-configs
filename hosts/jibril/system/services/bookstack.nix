@@ -41,6 +41,13 @@
     ];
   };
 
+  # Consistent dumps for restic to pick up from /var/backup/mysql.
+  services.mysqlBackup = {
+    enable = true;
+    databases = [ "bookstack" ];
+    calendar = "*-*-* 19:00:00";
+  };
+
   services.caddy.virtualHosts."kb.lan".extraConfig = ''
     reverse_proxy 127.0.0.1:${toString config.jibril.ports.bookstack}
   '';
