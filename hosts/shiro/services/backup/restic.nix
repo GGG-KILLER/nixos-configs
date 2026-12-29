@@ -34,18 +34,11 @@
         *.log
         *.pid
         ${lib.optionalString (!config.cost-saving.enable || !config.cost-saving.disable-hdds) ''
-          /storage/etc/Archives
-          /storage/etc/glua-mc
-          /storage/etc/ISOs
-          /storage/etc/Leaks
-          /storage/etc/phone
-          /storage/etc/random
           /storage/etc/Reading Material/Gentoomen Library
           /storage/etc/School/FMU
           /storage/etc/Tools
           /storage/h
           /storage/series
-          !/storage/h/Comics
           !/storage/h/G
           !/storage/h/Others
           !/storage/h/Patreon
@@ -67,6 +60,7 @@
         /var/lib/sonarr/asp
         /var/lib/sonarr/logs
         /var/lib/sonarr/MediaCover
+        /var/lib/sonarr/sonarr/MediaCover
         /var/lib/sonarr/Sentry
       ''}"
     ];
