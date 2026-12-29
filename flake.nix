@@ -123,6 +123,7 @@
       nixosModules.nix-settings = import ./modules/common/nix-settings.nix;
       nixosModules.nixpkgs-wayland = import ./modules/desktop/nixpkgs-wayland.nix;
       nixosModules.restic = import ./modules/restic.nix;
+      nixosModules.server-ports = import ./modules/server/ports.nix;
       nixosModules.server-profile = import ./modules/server/profile.nix;
       nixosModules.server-services = import ./modules/server/services;
       nixosModules.smartd = import ./modules/smartd.nix;
