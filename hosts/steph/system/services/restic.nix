@@ -45,57 +45,30 @@
         "--compression max"
         "--tag files"
         "--exclude-file=${pkgs.writeText "restic-excludes.txt" ''
-          ${baseHomeDir}/.aspnet
           ${baseHomeDir}/.cache
-          ${baseHomeDir}/.cargo
-          ${baseHomeDir}/.compose-cache
-          ${baseHomeDir}/.config/chromium
           ${baseHomeDir}/.config/Code
           ${baseHomeDir}/.config/discordcanary
-          ${baseHomeDir}/.config/ftb-app
-          ${baseHomeDir}/.config/Google
-          ${baseHomeDir}/.config/google-chrome
-          ${baseHomeDir}/.config/mockoon
-          ${baseHomeDir}/.config/MongoDB Compass
-          # Directories that have `!` re-includes below are excluded as `dir/*`: restic never
-          # descends into an excluded directory, so re-includes under it would be ignored.
-          ${baseHomeDir}/.config/Screeps
           ${baseHomeDir}/.config/JetBrains
           ${baseHomeDir}/.config/Mullvad VPN
+          # Directories that have `!` re-includes below are excluded as `dir/*`: restic never
+          # descends into an excluded directory, so re-includes under it would be ignored.
           ${baseHomeDir}/.config/obs-studio/*
           !${baseHomeDir}/.config/obs-studio/basic
           !${baseHomeDir}/.config/obs-studio/global.ini
-          ${baseHomeDir}/.config/OpenTabletDriver
-          ${baseHomeDir}/.config/r2modman
-          ${baseHomeDir}/.config/r2modmanPlus-local
           ${baseHomeDir}/.dir_colors
           ${baseHomeDir}/.docker
           ${baseHomeDir}/.dotnet
           ${baseHomeDir}/.factorio/*
           !${baseHomeDir}/.factorio/saves
-          ${baseHomeDir}/.ftb
-          ${baseHomeDir}/.gephi
-          ${baseHomeDir}/.ghidra
-          ${baseHomeDir}/.gk
-          ${baseHomeDir}/.irpf
           ${baseHomeDir}/.java
-          ${baseHomeDir}/.mongodb
-          ${baseHomeDir}/.mono
-          ${baseHomeDir}/.mozilla
           ${baseHomeDir}/.nix-*
           ${baseHomeDir}/.npm
           ${baseHomeDir}/.nuget
           ${baseHomeDir}/.nuxtrc
-          ${baseHomeDir}/.nv
-          ${baseHomeDir}/.pcsc10
-          ${baseHomeDir}/.rfb
           ${baseHomeDir}/.ServiceHub
           ${baseHomeDir}/.templateengine
           ${baseHomeDir}/.var/app
           ${baseHomeDir}/.vscode
-          ${baseHomeDir}/.wine
-          ${baseHomeDir}/.xca
-          ${baseHomeDir}/.yarn
           ${baseHomeDir}/.zshenv
           ${baseHomeDir}/.zshrc
           ${baseHomeDir}/Downloads
@@ -121,10 +94,8 @@
           ${baseHomeDir}/.local/share/Trash
           ${baseHomeDir}/.local/share/umu
           ${baseHomeDir}/.local/share/waydroid
-          ${baseHomeDir}/Music/Liked Music
           ${baseHomeDir}/Pictures/Wallpapers
           ${baseHomeDir}/Documents/AI
-          ${baseHomeDir}/Documents/lmms
           ${baseHomeDir}/Zomboid/*
           !${baseHomeDir}/Zomboid/Saves
         ''}"
