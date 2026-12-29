@@ -5,6 +5,10 @@
   ...
 }:
 {
+  # The repository is shared with jibril, whose `prune` job applies the retention policy to
+  # every host's snapshots. Pruning from here too would fight over the repository lock.
+  ggg.restic.retentionHandledBy.filesystem = "the prune job on jibril (shared repository)";
+
   services.restic.backups.filesystem = {
     initialize = false;
     repository = "rclone:b2:ggg-restic";

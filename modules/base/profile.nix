@@ -1,5 +1,10 @@
 # Settings shared by every machine; the desktop and server profiles build on top of this.
-{ self, pkgs, ... }:
+{
+  self,
+  pkgs,
+  config,
+  ...
+}:
 {
   imports = with self.nixosModules; [
     common-programs
@@ -7,6 +12,7 @@
     hm-cleanup
     i18n
     nix-settings
+    restic
     home-pki
     sudo-rs
     users-ggg
@@ -19,6 +25,8 @@
   ggg.hm-cleanup.enable = true;
   ggg.i18n.enable = true;
   ggg.nix-settings.enable = true;
+  ggg.restic.enable = true;
+  ggg.restic.discord.webhookUrl = config.my.secrets.discord.webhook;
   ggg.sudo-rs.enable = true;
   ggg.users.ggg.enable = true;
   ggg.users.service-users.enable = true;

@@ -60,7 +60,7 @@ Shared modules are exported through `flake.nix`'s `nixosModules` and imported by
 - `desktop-profile` (`modules/desktop/profile.nix`): base + `audio` (PipeWire/WirePlumber 0.5 JSON config; `ggg.audio.quantum`/`disabledDevices` per host), `fonts`, `nix-ld`, `nixpkgs-wayland`.
 - `server-profile` (`modules/server/profile.nix`): base + `server-services` (e.g. the lm-sensors exporter).
 
-Other opt-in modules: `angrr` (also owns `nix.gc`; angrr runs before `nix-gc.service`, so its retention policy decides what is collected — don't add `--delete-older-than`), `smartd` (smartd with Discord notifications, webhook from a URL or a runtime file), `caddy`, `dns-cache`, `iperf3`, `xbox-controller`, `oci-containers-networks`.
+Other opt-in modules: `angrr` (also owns `nix.gc`; angrr runs before `nix-gc.service`, so its retention policy decides what is collected — don't add `--delete-older-than`), `smartd` (smartd with Discord notifications, webhook from a URL or a runtime file), `restic` (enabled by `base-profile`: every restic job must have a retention policy — `pruneOpts`, a prune job on the same repository, or an explicit `ggg.restic.retentionHandledBy` entry — and backup units, including the DB dump timers, post to Discord on failure), `caddy`, `dns-cache`, `iperf3`, `xbox-controller`, `oci-containers-networks`.
 
 Custom options live under the **`ggg.*` namespace** (e.g. `ggg.angrr.enable`). When adding configurable behavior, follow this convention: define `options.ggg.<feature>` with `mkEnableOption` and gate `config` behind `mkIf`.
 
