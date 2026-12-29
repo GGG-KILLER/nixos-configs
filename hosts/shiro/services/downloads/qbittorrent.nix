@@ -6,17 +6,19 @@
 }:
 {
   config = lib.mkIf (!config.cost-saving.enable || !config.cost-saving.disable-downloaders) {
+    ggg.portRegistry.dynamic = [ "qbittorrent-web" ];
+
     services.qbittorrent = {
       enable = true;
       package = pkgs.qbittorrent-nox;
       user = "downloader";
       group = "data-members";
       profileDir = "/var/lib/qBittorrent";
-      webuiPort = config.shiro.ports.qbittorrent-web;
+      webuiPort = config.ggg.ports.qbittorrent-web;
     };
 
     services.caddy.virtualHosts."qbittorrent.lan".extraConfig =
-      "reverse_proxy http://127.0.0.1:${toString config.shiro.ports.qbittorrent-web}";
+      "reverse_proxy http://127.0.0.1:${toString config.ggg.ports.qbittorrent-web}";
 
     systemd.services.qbittorrent = {
       after = [

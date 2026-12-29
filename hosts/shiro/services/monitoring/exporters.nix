@@ -2,28 +2,28 @@
 {
   ggg.lm-sensors-exporter.enable = true;
   ggg.lm-sensors-exporter.listenAddress = config.my.networking.shiro.mainAddr;
-  ggg.lm-sensors-exporter.port = config.shiro.ports.prometheus-lm-sensors-exporter;
+  ggg.lm-sensors-exporter.port = config.ggg.ports.prometheus-lm-sensors-exporter;
   networking.firewall.extraCommands = ''
     ip46tables -A nixos-fw -p tcp -m tcp -s ${config.home.addrs.jibril} --dport ${toString config.ggg.lm-sensors-exporter.port} -m comment --comment lm-sensors-exporter -j nixos-fw-accept
   '';
 
   services.prometheus.exporters.node.enable = true;
   services.prometheus.exporters.node.listenAddress = config.my.networking.shiro.mainAddr;
-  services.prometheus.exporters.node.port = config.shiro.ports.prometheus-node-exporter;
+  services.prometheus.exporters.node.port = config.ggg.ports.prometheus-node-exporter;
   services.prometheus.exporters.node.openFirewall = true;
   services.prometheus.exporters.node.firewallFilter =
     "-p tcp -m tcp -s ${config.home.addrs.jibril} --dport ${toString config.services.prometheus.exporters.node.port}";
 
   services.prometheus.exporters.smartctl.enable = true;
   services.prometheus.exporters.smartctl.listenAddress = config.my.networking.shiro.mainAddr;
-  services.prometheus.exporters.smartctl.port = config.shiro.ports.prometheus-smartmontools-exporter;
+  services.prometheus.exporters.smartctl.port = config.ggg.ports.prometheus-smartmontools-exporter;
   services.prometheus.exporters.smartctl.openFirewall = true;
   services.prometheus.exporters.smartctl.firewallFilter =
     "-p tcp -m tcp -s ${config.home.addrs.jibril} --dport ${toString config.services.prometheus.exporters.smartctl.port}";
 
   services.prometheus.exporters.zfs.enable = true;
   services.prometheus.exporters.zfs.listenAddress = config.my.networking.shiro.mainAddr;
-  services.prometheus.exporters.zfs.port = config.shiro.ports.prometheus-zfs-exporter;
+  services.prometheus.exporters.zfs.port = config.ggg.ports.prometheus-zfs-exporter;
   services.prometheus.exporters.zfs.openFirewall = true;
   services.prometheus.exporters.zfs.firewallFilter =
     "-p tcp -m tcp -s ${config.home.addrs.jibril} --dport ${toString config.services.prometheus.exporters.zfs.port}";

@@ -1,58 +1,17 @@
-# Port Registry
-#
-# Here basically are registered all ports used across this server
-# including containers and ports only used internally.
-{ lib, ... }:
+# Fixed ports of this server. Dynamic ports are declared by each service
+# through `ggg.portRegistry.dynamic` (see modules/server/ports.nix).
 {
-  options.shiro.ports = lib.mkOption {
-    internal = true;
-    description = "Ports of services used in this server.";
-    type = with lib.types; attrsOf port;
-  };
-
-  config.shiro.ports = {
+  ggg.portRegistry.fixed = {
     caddy-http = 80;
     caddy-https = 443;
 
-    # Fixed ports: 60000-
-
     # RESERVED: Games (60000-60999)
 
-    # External services depend on thse
+    # NOTE: Jibril depend on these and it doesn't have access to this port list.
     prometheus-lm-sensors-exporter = 61001;
     prometheus-node-exporter = 61002;
     prometheus-smartmontools-exporter = 61003;
     prometheus-zfs-exporter = 61004;
     prometheus-qbittorrent-exporter = 61005;
-  }
-  // (
-    let
-      services = [
-        # Downloaders
-        "jackett"
-        "jdownloader"
-        "qbittorrent-web"
-        "sonarr"
-
-        # Entertainment
-        "danbooru"
-
-        # File Browser
-        "mikochi"
-      ];
-
-      inherit (lib)
-        listToAttrs
-        genList
-        elemAt
-        length
-        ;
-    in
-    listToAttrs (
-      genList (index: {
-        name = elemAt services index;
-        value = 1024 + index;
-      }) (length services)
-    )
-  );
+  };
 }

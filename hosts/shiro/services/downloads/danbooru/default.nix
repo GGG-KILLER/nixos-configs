@@ -58,6 +58,8 @@ let
 in
 {
   config = mkIf (!config.cost-saving.enable || !config.cost-saving.disable-downloaders) {
+    ggg.portRegistry.dynamic = [ "danbooru" ];
+
     virtualisation.oci-containers.networks.danbooru = { };
 
     virtualisation.oci-containers.containers.danbooru-danbooru = mkMerge [
@@ -146,7 +148,7 @@ in
         "-e"
         "/dev/stderr"
       ];
-      ports = [ "127.0.0.1:${toString config.shiro.ports.danbooru}:3000" ];
+      ports = [ "127.0.0.1:${toString config.ggg.ports.danbooru}:3000" ];
       dependsOn = [ "danbooru-danbooru" ];
 
       environment = {
@@ -176,7 +178,7 @@ in
     };
 
     services.caddy.virtualHosts."booru.shiro.lan".extraConfig = ''
-      reverse_proxy http://127.0.0.1:${toString config.shiro.ports.danbooru} {
+      reverse_proxy http://127.0.0.1:${toString config.ggg.ports.danbooru} {
         header_up X-Forwarded-Port {http.request.local.port}
       }
     '';

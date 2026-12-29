@@ -16,7 +16,7 @@ in
       imageFile = self.packages.${system}.docker-images."ghcr.io/martabal/qbittorrent-exporter:latest";
       image = imageFile.destNameTag;
       ports = [
-        "${config.my.networking.shiro.mainAddr}:${toString config.shiro.ports.prometheus-qbittorrent-exporter}:8090"
+        "${config.my.networking.shiro.mainAddr}:${toString config.ggg.ports.prometheus-qbittorrent-exporter}:8090"
       ];
       environment = {
         QBITTORRENT_BASE_URL = "https://qbittorrent.lan";

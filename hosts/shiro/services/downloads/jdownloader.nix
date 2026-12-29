@@ -7,10 +7,12 @@
 }:
 {
   config = lib.mkIf (!config.cost-saving.enable || !config.cost-saving.disable-downloaders) {
+    ggg.portRegistry.dynamic = [ "jdownloader" ];
+
     virtualisation.oci-containers.containers.jdownloader = rec {
       imageFile = self.packages.${system}.docker-images."jlesage/jdownloader-2:latest";
       image = imageFile.destNameTag;
-      ports = [ "127.0.0.1:${toString config.shiro.ports.jdownloader}:5800" ];
+      ports = [ "127.0.0.1:${toString config.ggg.ports.jdownloader}:5800" ];
       volumes = [
         "/var/lib/jdownloader2:/config"
         "/storage/animu:/mnt/animu"
@@ -44,7 +46,7 @@
     };
 
     services.caddy.virtualHosts."jd.${config.networking.fqdn}".extraConfig = ''
-      reverse_proxy https://127.0.0.1:${toString config.shiro.ports.jdownloader} {
+      reverse_proxy https://127.0.0.1:${toString config.ggg.ports.jdownloader} {
         transport http {
           tls_insecure_skip_verify
           read_timeout 24h
