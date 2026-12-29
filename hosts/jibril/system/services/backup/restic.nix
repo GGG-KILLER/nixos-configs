@@ -56,6 +56,9 @@
               /var/log
               /var/lib/grafana/data/log
               /var/lib/docker
+              # Immich regenerates these from the library
+              /var/lib/immich/thumbs
+              /var/lib/immich/encoded-video
               # Live database files are not safe to copy while running; the consistent dumps
               # under /var/backup (see postgresqlBackup/mysqlBackup) are backed up instead.
               /var/lib/pgsql-prd
