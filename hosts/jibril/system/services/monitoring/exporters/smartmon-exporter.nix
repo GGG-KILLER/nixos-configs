@@ -1,9 +1,9 @@
 { config, ... }:
 {
-  jibril.dynamic-ports = [ "prometheus-smartctl-exporter" ];
+  ggg.portRegistry.dynamic = [ "prometheus-smartctl-exporter" ];
   services.prometheus.exporters.smartctl.enable = true;
   services.prometheus.exporters.smartctl.listenAddress = "127.0.0.1";
-  services.prometheus.exporters.smartctl.port = config.jibril.ports.prometheus-smartctl-exporter;
+  services.prometheus.exporters.smartctl.port = config.ggg.ports.prometheus-smartctl-exporter;
 
   services.prometheus.scrapeConfigs = [
     {

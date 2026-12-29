@@ -6,7 +6,7 @@
     mode = "0400";
   };
 
-  jibril.dynamic-ports = [ "bookstack" ];
+  ggg.portRegistry.dynamic = [ "bookstack" ];
 
   services.bookstack.enable = true;
   services.bookstack.hostname = "kb.lan";
@@ -21,7 +21,7 @@
   services.bookstack.nginx.listen = [
     {
       addr = "127.0.0.1";
-      port = config.jibril.ports.bookstack;
+      port = config.ggg.ports.bookstack;
       ssl = false;
     }
   ];
@@ -49,6 +49,6 @@
   };
 
   services.caddy.virtualHosts."kb.lan".extraConfig = ''
-    reverse_proxy 127.0.0.1:${toString config.jibril.ports.bookstack}
+    reverse_proxy 127.0.0.1:${toString config.ggg.ports.bookstack}
   '';
 }

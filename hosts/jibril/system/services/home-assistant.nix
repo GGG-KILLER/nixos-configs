@@ -9,7 +9,7 @@ let
   hassDataDir = "/var/lib/home-assistant";
 in
 {
-  jibril.dynamic-ports = [
+  ggg.portRegistry.dynamic = [
     "zigbee2mqtt"
     "home-assistant"
   ];
@@ -37,7 +37,7 @@ in
     dependsOn = [ "hass-mqtt" ];
     user = "${toString config.users.users.z2m.uid}:${toString config.users.groups.z2m.gid}";
     networks = [ "home-assistant" ];
-    ports = [ "127.0.0.1:${toString config.jibril.ports.zigbee2mqtt}:8080" ];
+    ports = [ "127.0.0.1:${toString config.ggg.ports.zigbee2mqtt}:8080" ];
     devices = [
       "/dev/serial/by-id/usb-ITEAD_SONOFF_Zigbee_3.0_USB_Dongle_Plus_V2_20240123134753-if00:/dev/ttyACM0"
     ];
@@ -86,7 +86,7 @@ in
     image = imageFile.destNameTag;
     dependsOn = [ "hass-mqtt" ];
     networks = [ "home-assistant" ];
-    ports = [ "127.0.0.1:${toString config.jibril.ports.home-assistant}:8123" ];
+    ports = [ "127.0.0.1:${toString config.ggg.ports.home-assistant}:8123" ];
     volumes = [ "${hassDataDir}:/config" ];
     environment = {
       TZ = config.time.timeZone;
@@ -96,10 +96,10 @@ in
 
   services.caddy.virtualHosts = {
     "hass.lan".extraConfig = ''
-      reverse_proxy http://127.0.0.1:${toString config.jibril.ports.home-assistant}
+      reverse_proxy http://127.0.0.1:${toString config.ggg.ports.home-assistant}
     '';
     "z2m.hass.lan".extraConfig = ''
-      reverse_proxy http://127.0.0.1:${toString config.jibril.ports.zigbee2mqtt}
+      reverse_proxy http://127.0.0.1:${toString config.ggg.ports.zigbee2mqtt}
     '';
   };
 }

@@ -1,6 +1,6 @@
 { pkgs, config, ... }:
 {
-  jibril.dynamic-ports = [
+  ggg.portRegistry.dynamic = [
     "bao"
     "bao-cluster" # unused but requried
   ];
@@ -14,14 +14,14 @@
     ui = true;
 
     api_addr = "https://vault.jibril.lan";
-    cluster_addr = "http://127.0.0.1:${toString config.jibril.ports.bao-cluster}";
+    cluster_addr = "http://127.0.0.1:${toString config.ggg.ports.bao-cluster}";
 
     storage.raft.path = "/var/lib/openbao";
 
     listener.default = {
       type = "tcp";
       tls_disable = "true";
-      address = "127.0.0.1:${toString config.jibril.ports.bao}";
+      address = "127.0.0.1:${toString config.ggg.ports.bao}";
       x_forwarded_for_authorized_addrs = "127.0.0.1";
     };
 
@@ -42,6 +42,6 @@
   environment.systemPackages = [ pkgs.openbao ];
 
   services.caddy.virtualHosts."vault.jibril.lan".extraConfig = ''
-    reverse_proxy http://127.0.0.1:${toString config.jibril.ports.bao}
+    reverse_proxy http://127.0.0.1:${toString config.ggg.ports.bao}
   '';
 }

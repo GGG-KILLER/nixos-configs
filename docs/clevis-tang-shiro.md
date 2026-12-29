@@ -133,14 +133,14 @@ port):
 {
   services.tang = {
     enable = true;
-    listenStream = [ (toString config.jibril.ports.tang) ]; # default/canonical Tang port is 7654
+    listenStream = [ (toString config.ggg.ports.tang) ]; # default/canonical Tang port is 7654
     # Tang enforces its own systemd-level IP allowlist (IPAddressAllow) —
     # this option has NO default and must be set, independent of the nftables
     # firewall rule below.
     ipAddressAllow = [ "10.0.0.0/16" ]; # home LAN, matches the /16 netmask used elsewhere
   };
 
-  networking.firewall.allowedTCPPorts = [ config.jibril.ports.tang ];
+  networking.firewall.allowedTCPPorts = [ config.ggg.ports.tang ];
 }
 ```
 

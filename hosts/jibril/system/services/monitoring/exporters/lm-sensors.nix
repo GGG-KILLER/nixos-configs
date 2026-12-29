@@ -1,10 +1,10 @@
 { config, ... }:
 {
-  jibril.dynamic-ports = [ "prometheus-lm-sensors-exporter" ];
+  ggg.portRegistry.dynamic = [ "prometheus-lm-sensors-exporter" ];
 
   ggg.lm-sensors-exporter = {
     enable = true;
-    port = config.jibril.ports.prometheus-lm-sensors-exporter;
+    port = config.ggg.ports.prometheus-lm-sensors-exporter;
   };
 
   services.prometheus.scrapeConfigs = [

@@ -6,7 +6,7 @@
   ...
 }:
 {
-  jibril.dynamic-ports = [
+  ggg.portRegistry.dynamic = [
     "suwayomi"
     "byparr"
   ];
@@ -14,7 +14,7 @@
   virtualisation.oci-containers.containers.byparr = rec {
     imageFile = self.packages.${system}.docker-images."ghcr.io/thephaseless/byparr:latest";
     image = imageFile.destNameTag;
-    ports = [ "${toString config.jibril.ports.byparr}:8191" ];
+    ports = [ "${toString config.ggg.ports.byparr}:8191" ];
     extraOptions = [
       "--ipc=private"
     ];
@@ -33,7 +33,7 @@
 
     settings = {
       server.ip = "127.0.0.1";
-      server.port = config.jibril.ports.suwayomi;
+      server.port = config.ggg.ports.suwayomi;
 
       # webUI
       server.initialOpenInBrowserEnabled = false;
@@ -64,7 +64,7 @@
 
       # Cloudflare bypass
       server.flareSolverrEnabled = true; # controls if Suwayomi attempts to connect to FlareSolverr if a CloudFlare challenge is detected.
-      server.flareSolverrUrl = "http://127.0.0.1:${toString config.jibril.ports.byparr}";
+      server.flareSolverrUrl = "http://127.0.0.1:${toString config.ggg.ports.byparr}";
       server.flareSolverrAsResponseFallback = true; # allows Suwayomi to use the contents of the request that FlareSolverr received in case Suwayomi sees a CloudFlare challenge but FlareSolverr does not (which prevents it from solving the challenge).
 
       # OPDS
@@ -74,10 +74,10 @@
 
   services.caddy.virtualHosts = {
     "suwayomi.lan".extraConfig = ''
-      reverse_proxy http://127.0.0.1:${toString config.jibril.ports.suwayomi}
+      reverse_proxy http://127.0.0.1:${toString config.ggg.ports.suwayomi}
     '';
     "byparr.suwayomi.lan".extraConfig = ''
-      reverse_proxy http://127.0.0.1:${toString config.jibril.ports.byparr}
+      reverse_proxy http://127.0.0.1:${toString config.ggg.ports.byparr}
     '';
   };
 }

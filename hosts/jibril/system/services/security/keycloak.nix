@@ -1,6 +1,6 @@
 { config, ... }:
 {
-  jibril.dynamic-ports = [ "keycloak" ];
+  ggg.portRegistry.dynamic = [ "keycloak" ];
 
   age.secrets."keycloak-db-password" = {
     file = ../../../../../secrets/jibril/keycloak/db-password.age;
@@ -13,13 +13,13 @@
       hostname = "sso.lan";
       http-enabled = true;
       http-host = "127.0.0.1";
-      http-port = config.jibril.ports.keycloak;
+      http-port = config.ggg.ports.keycloak;
       proxy-headers = "xforwarded";
     };
     database = {
       createLocally = false;
       host = "localhost";
-      port = config.jibril.ports.postgres;
+      port = config.ggg.ports.postgres;
       name = "keycloak";
       username = "keycloak";
       passwordFile = config.age.secrets."keycloak-db-password".path;
@@ -28,6 +28,6 @@
   };
 
   services.caddy.virtualHosts."sso.lan".extraConfig = ''
-    reverse_proxy http://127.0.0.1:${toString config.jibril.ports.keycloak}
+    reverse_proxy http://127.0.0.1:${toString config.ggg.ports.keycloak}
   '';
 }

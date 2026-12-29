@@ -1,11 +1,11 @@
 { config, ... }:
 {
-  jibril.dynamic-ports = [ "uptime-kuma" ];
+  ggg.portRegistry.dynamic = [ "uptime-kuma" ];
 
   services.uptime-kuma.enable = true;
   services.uptime-kuma.settings = {
     NODE_EXTRA_CA_CERTS = config.security.pki.caBundle;
-    PORT = toString config.jibril.ports.uptime-kuma;
+    PORT = toString config.ggg.ports.uptime-kuma;
   };
 
   # Allow reaching docker socket.
@@ -23,6 +23,6 @@
   ];
 
   services.caddy.virtualHosts."status.jibril.lan".extraConfig = ''
-    reverse_proxy 127.0.0.1:${toString config.jibril.ports.uptime-kuma}
+    reverse_proxy 127.0.0.1:${toString config.ggg.ports.uptime-kuma}
   '';
 }

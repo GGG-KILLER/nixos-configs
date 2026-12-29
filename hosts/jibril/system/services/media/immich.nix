@@ -1,9 +1,9 @@
 { config, ... }: {
-  jibril.dynamic-ports = [ "immich" ];
+  ggg.portRegistry.dynamic = [ "immich" ];
 
   services.immich.enable = true;
   services.immich.host = "127.0.0.1";
-  services.immich.port = config.jibril.ports.immich;
+  services.immich.port = config.ggg.ports.immich;
 
   services.immich.accelerationDevices = [ "/dev/dri/renderD128" ];
 
@@ -17,6 +17,6 @@
   ];
 
   services.caddy.virtualHosts."fotos.lan".extraConfig = ''
-    reverse_proxy 127.0.0.1:${toString config.jibril.ports.immich}
+    reverse_proxy 127.0.0.1:${toString config.ggg.ports.immich}
   '';
 }

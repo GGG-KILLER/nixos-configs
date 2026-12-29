@@ -1,6 +1,6 @@
 { config, ... }:
 {
-  jibril.dynamic-ports = [ "grafana" ];
+  ggg.portRegistry.dynamic = [ "grafana" ];
 
   services.grafana = {
     enable = true;
@@ -27,7 +27,7 @@
           name = "Prometheus";
           type = "prometheus";
           access = "proxy";
-          url = "http://localhost:${toString config.jibril.ports.prometheus}";
+          url = "http://localhost:${toString config.ggg.ports.prometheus}";
           jsonData = {
             cacheLevel = "Low";
             defaultEditor = "code";

@@ -5,7 +5,7 @@
   ...
 }:
 {
-  jibril.dynamic-ports = [
+  ggg.portRegistry.dynamic = [
     "docker-registry"
     "docker-registry-browser"
   ];
@@ -15,17 +15,17 @@
     enableDelete = true;
     enableGarbageCollect = true;
     listenAddress = "127.0.0.1";
-    port = config.jibril.ports.docker-registry;
+    port = config.ggg.ports.docker-registry;
   };
 
   virtualisation.oci-containers.containers.docker-registry-browser = rec {
     imageFile = self.packages.${system}.docker-images."klausmeyer/docker-registry-browser:latest";
     image = imageFile.destNameTag;
-    ports = [ "127.0.0.1:${toString config.jibril.ports.docker-registry-browser}:8080" ];
+    ports = [ "127.0.0.1:${toString config.ggg.ports.docker-registry-browser}:8080" ];
     environment = {
       ENABLE_COLLAPSE_NAMESPACES = "true";
       ENABLE_DELETE_IMAGES = "true";
-      DOCKER_REGISTRY_URL = "http://127.0.0.1:${toString config.jibril.ports.docker-registry}";
+      DOCKER_REGISTRY_URL = "http://127.0.0.1:${toString config.ggg.ports.docker-registry}";
       PUBLIC_REGISTRY_URL = "docker.lan";
       SECRET_KEY_BASE = config.my.secrets.docker-registry-browser.secret-key-base;
     };
@@ -36,7 +36,7 @@
   };
 
   services.caddy.virtualHosts."docker.lan".extraConfig = ''
-    reverse_proxy /v2/* http://127.0.0.1:${toString config.jibril.ports.docker-registry}
-    reverse_proxy http://127.0.0.1:${toString config.jibril.ports.docker-registry-browser}
+    reverse_proxy /v2/* http://127.0.0.1:${toString config.ggg.ports.docker-registry}
+    reverse_proxy http://127.0.0.1:${toString config.ggg.ports.docker-registry-browser}
   '';
 }

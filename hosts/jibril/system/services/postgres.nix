@@ -62,7 +62,7 @@ in
       host    all             all             ::0/0                   scram-sha-256
     '';
     settings = {
-      port = config.jibril.ports.postgres;
+      port = config.ggg.ports.postgres;
 
       # Resource Consumtion Settings (https://www.postgresql.org/docs/14/runtime-config-resource.html)
       shared_buffers = "512MB"; # default: 128M
@@ -102,5 +102,5 @@ in
     startAt = "*-*-* 19:00:00";
   };
 
-  networking.firewall.allowedTCPPorts = [ config.jibril.ports.postgres ];
+  networking.firewall.allowedTCPPorts = [ config.ggg.ports.postgres ];
 }
